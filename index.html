@@ -442,6 +442,7 @@
     <button class="tab-btn" onclick="showTab('memoria', this)"><span class="num">5</span> Memoria</button>
     <button class="tab-btn" onclick="showTab('glosario', this)"><span class="num">6</span> Glosario</button>
     <button class="tab-btn" onclick="showTab('parcial', this)"><span class="num">★</span> Parcial Modelo</button>
+    <button class="tab-btn" onclick="showTab('simulacro', this)"><span class="num">✦</span> Simulacro</button>
   </div>
 </div>
 
@@ -1545,6 +1546,443 @@ incrementar(num);  // num.valor == 43
 
 </div>
 <!-- /tab-parcial -->
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- TAB 8: SIMULACRO -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div id="tab-simulacro" class="tab-panel">
+  <p class="section-label">FAMAF · UNC · 2025</p>
+  <h2>Simulacro de Parcial</h2>
+  <p class="lead">Ejercicios del simulacro completo con respuestas detalladas. Usá el botón "Ver respuesta" para practicar antes de mirar.</p>
+
+  <!-- ─── EJ 1: AKKA ESTACIÓN METEOROLÓGICA ─────────────────── -->
+  <div class="ej-header">
+    <span class="ej-num">Ejercicio 1</span>
+    <span class="ej-title">Programación Reactiva con Akka — Estación Meteorológica</span>
+  </div>
+  <p style="font-size:0.88rem; color:var(--ink2); margin-bottom:0.5rem;">El sistema modela una estación meteorológica. <code>AlertaActor</code> cambia de comportamiento con <code>become</code>. <code>SensorActor</code> tiene workers con resizer y supervisión. Las líneas <strong>G1, G2, G4</strong> contienen el error intencional: <code>lecturasProcesadas</code> es una variable global mutable.</p>
+
+  <div class="open-q">
+    <p class="q-label">i) Error de G1, G2 y G4 — ¿qué principio violan?</p>
+    <button class="reveal-btn" onclick="toggleReveal(this)">Ver respuesta ▾</button>
+    <div class="reveal-answer">
+      <strong>El error:</strong> <code>lecturasProcesadas</code> (G1) es declarada como variable global fuera de cualquier actor. Tanto <code>AlertaActor</code> (G2) como <code>ProcesadorActor</code> (G4) la modifican directamente sin pasar mensajes.<br><br>
+      <strong>Principio violado:</strong> <em>ausencia de estado mutable compartido</em>. Dos actores distintos leen y modifican la misma variable concurrentemente, rompiendo el encapsulamiento y la declaratividad del actor.<br><br>
+      <strong>Resultado incorrecto:</strong> <code>AlertaActor</code> y los workers de <code>ProcesadorActor</code> corren en hilos distintos. Si ambos ejecutan <code>lecturasProcesadas += 1</code> simultáneamente, pueden leer el mismo valor, sumar 1 cada uno, y guardar 1 en lugar de 2 — perdiendo conteos. El valor final es no determinístico.
+    </div>
+  </div>
+
+  <div class="open-q">
+    <p class="q-label">ii) Trace el comportamiento de AlertaActor ante X1, X3 y X4</p>
+    <p class="q-text">X1 = <code>Temperatura("S2", 42.0)</code> → SensorActor envía <code>Alerta("S2", 42.0)</code>. X3 = <code>ModoNormal</code>. X4 = <code>ConsultarEstado</code>.</p>
+    <button class="reveal-btn" onclick="toggleReveal(this)">Ver respuesta ▾</button>
+    <div class="reveal-answer">
+      <strong>Estado inicial:</strong> <code>modoNormal</code> (B5).<br><br>
+      <strong>Recibe Alerta("S2", 42.0)</strong> (por X1, ya que 42 &gt; 38 = umbral):<br>
+      → Imprime <code>[ALERTA] Sensor S2: 42.0°C</code><br>
+      → Incrementa <code>lecturasProcesadas += 1</code> (bug G2)<br>
+      → <code>context.become(modoEmergencia)</code> → estado: <strong>modoEmergencia</strong><br><br>
+      <strong>Recibe ModoNormal</strong> (X3):<br>
+      → Está en <code>modoEmergencia</code>, el case lo atiende: <code>context.become(modoNormal)</code> → estado: <strong>modoNormal</strong><br><br>
+      <strong>Recibe ConsultarEstado</strong> (X4):<br>
+      → Está en <code>modoNormal</code>. El case <code>ConsultarEstado</code> está definido en <code>modoEmergencia</code>, <strong>no en modoNormal</strong>. El mensaje cae en el <code>case _ =></code> de <code>modoNormal</code> — es ignorado silenciosamente.<br><br>
+      <strong>Estado final:</strong> <code>modoNormal</code>.
+    </div>
+  </div>
+
+  <div class="open-q">
+    <p class="q-label">iii) ¿Qué directiva aplica R3 ante IllegalStateException?</p>
+    <button class="reveal-btn" onclick="toggleReveal(this)">Ver respuesta ▾</button>
+    <div class="reveal-answer">
+      La estrategia de supervisión (R1) define: <code>case _: IllegalStateException => Restart</code>.<br><br>
+      <strong>Qué le ocurre al actor hijo:</strong> Akka detiene el actor fallido, descarta su estado interno actual, crea una nueva instancia del mismo tipo (<code>ProcesadorActor</code>) y la reinicia desde <code>preStart()</code>. El actor renace "limpio".<br><br>
+      <strong>El mensaje que causó la excepción:</strong> se pierde. Akka <strong>no reenvía automáticamente</strong> el mensaje que provocó la falla tras un <code>Restart</code>. Para recuperarlo habría que implementar lógica explícita de reintento.
+    </div>
+  </div>
+
+  <div class="open-q">
+    <p class="q-label">iv) Corrección mínima para eliminar el estado compartido</p>
+    <button class="reveal-btn" onclick="toggleReveal(this)">Ver respuesta ▾</button>
+    <div class="reveal-answer">
+      <strong>Paso 1:</strong> Eliminar la variable global G1.<br><br>
+      <strong>Paso 2:</strong> Cada actor lleva su propio contador privado:<br>
+      <code style="display:block; background:var(--code-bg); color:var(--code-fg); padding:8px 12px; border-radius:6px; font-size:0.8rem; margin:6px 0;">
+// En AlertaActor:<br>
+var conteoLocal: Int = 0<br>
+// En modoNormal, al recibir Alerta: conteoLocal += 1<br><br>
+// En ProcesadorActor:<br>
+var conteoLocal: Int = 0<br>
+// Al procesar Temperatura: conteoLocal += 1
+      </code>
+      <strong>Paso 3:</strong> Para obtener el total consolidado, crear un actor <strong>Coordinador</strong>. Cuando se necesite el total, cada actor le envía su conteo local como mensaje. El Coordinador los acumula secuencialmente y responde con el total. Toda la comunicación es por mensajes — sin variables compartidas.
+    </div>
+  </div>
+
+  <div class="ej-box" style="margin-top:1rem;">
+    <table class="vf-table">
+      <thead><tr><th>#</th><th>Afirmación</th><th style="min-width:70px">V/F</th><th>Justificación</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td>Un actor en Akka puede acceder directamente a los atributos de instancia de otro actor si posee su <code>ActorRef</code>.</td>
+          <td><span class="vf-badge vf-f">F</span></td>
+          <td>Un <code>ActorRef</code> es una referencia opaca — solo permite enviar mensajes. No expone el estado interno del actor. El acceso directo a atributos de otro actor rompe el modelo de actores.</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td>La directiva <code>Resume</code> (R2) reinicia el actor que lanzó la excepción, perdiendo su estado interno.</td>
+          <td><span class="vf-badge vf-f">F</span></td>
+          <td><code>Resume</code> hace que el actor <em>ignore el error y continúe</em> desde donde estaba, conservando todo su estado interno. Es <code>Restart</code> quien descarta el estado y recrea el actor.</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td><code>context.become(modoEmergencia)</code> en B2 es permanente: el actor jamás podrá volver a <code>modoNormal</code>.</td>
+          <td><span class="vf-badge vf-f">F</span></td>
+          <td><code>become</code> no es permanente. En <code>modoEmergencia</code> (B3) hay un case explícito <code>case ModoNormal => context.become(modoNormal)</code> (B4) que permite volver. El actor lo hace al recibir X3.</td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td><code>DefaultResizer</code> garantiza que siempre habrá exactamente 6 workers cuando la cola esté llena.</td>
+          <td><span class="vf-badge vf-f">F</span></td>
+          <td><code>upperBound = 6</code> es el techo máximo, no el valor fijo. El resizer ajusta dinámicamente el pool según la presión de la cola — puede tener entre 2 y 6 workers activos.</td>
+        </tr>
+        <tr>
+          <td>5</td>
+          <td>El mensaje que causó una <code>IllegalStateException</code> es automáticamente reenviado por Akka tras el <code>Restart</code>.</td>
+          <td><span class="vf-badge vf-f">F</span></td>
+          <td>Akka no reenvía automáticamente el mensaje que causó el fallo. Ese mensaje se pierde. Si se necesita reintentarlo, debe implementarse lógica explícita (ej. stash o reenvío manual desde el supervisor).</td>
+        </tr>
+        <tr>
+          <td>6</td>
+          <td>Las líneas G2 y G4 son correctas porque <code>lecturasProcesadas</code> está en el mismo JVM que todos los actores.</td>
+          <td><span class="vf-badge vf-f">F</span></td>
+          <td>Estar en el mismo JVM no elimina la condición de carrera. Los actores corren en distintos hilos del dispatcher. Dos hilos pueden modificar la misma variable simultáneamente sin sincronización — exactamente el escenario de race condition.</td>
+        </tr>
+        <tr>
+          <td>7</td>
+          <td>La transparencia de localización implica que el código de P4 sería idéntico si <code>alerta</code> fuera un actor remoto.</td>
+          <td><span class="vf-badge vf-v">V</span></td>
+          <td>Correcto. Eso es lo que garantiza la transparencia de localización: un <code>ActorRef</code> funciona igual independientemente de si el actor está local o remoto. El código <code>alerta ! Alerta(s, g)</code> no cambia.</td>
+        </tr>
+        <tr>
+          <td>8</td>
+          <td>Si se elimina R1, el comportamiento ante fallos pasa a ser la estrategia por defecto del sistema, que detiene al hijo fallido y escala al padre.</td>
+          <td><span class="vf-badge vf-f">F</span></td>
+          <td>La estrategia por defecto de Akka (<code>defaultStrategy</code>) aplica <code>Restart</code> ante excepciones no fatales y <code>Escalate</code> ante errores fatales — no detiene al hijo. No escala automáticamente todas las excepciones al padre.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ─── EJ 2: HERENCIA / VISIBILIDAD JAVA ─────────────────── -->
+  <div class="ej-header">
+    <span class="ej-num">Ejercicio 2</span>
+    <span class="ej-title">Herencia, Visibilidad y Shadowing — Java (Vehículos)</span>
+  </div>
+  <p style="font-size:0.88rem; color:var(--ink2); margin-bottom:1rem;"><code>Vehiculo</code> tiene campos public/protected/private/static. <code>Auto</code> hace shadowing de <code>marca</code> (SH1). <code>Main</code> está en paquete <code>main</code>, las clases en <code>transporte</code>.</p>
+
+  <div class="open-q">
+    <p class="q-label">i) ¿Qué imprime cada línea L1–L9?</p>
+    <button class="reveal-btn" onclick="toggleReveal(this)">Ver respuesta ▾</button>
+    <div class="reveal-answer">
+      Se crea <code>Vehiculo v = new Auto("Toyota", 2020, 25000.0, 4)</code>. El constructor de <code>Auto</code> llama a <code>super("Toyota", 2020, 25000.0)</code> → <code>Vehiculo.marca = "Toyota"</code>. El campo <code>Auto.marca = "auto"</code> (SH1) es la inicialización de campo por defecto de <code>Auto</code>.<br><br>
+      <strong>L1</strong> — <code>marca</code> en <code>info()</code>: imprime <strong>"auto"</strong>. Dentro de <code>Auto</code>, <code>marca</code> sin calificar resuelve al campo de <code>Auto</code> (SH1).<br>
+      <strong>L2</strong> — <code>super.marca</code>: imprime <strong>"Toyota"</strong>. Accede explícitamente al campo <code>marca</code> de <code>Vehiculo</code>.<br>
+      <strong>L3</strong> — <code>anio</code>: imprime <strong>2020</strong>. Campo <code>protected</code> de <code>Vehiculo</code>, accesible desde subclase.<br>
+      <strong>L4</strong> — <code>getPrecio()</code>: imprime <strong>25000.0</strong>. Método público que accede al campo <code>private precio</code>.<br>
+      <strong>L5</strong> — <code>puertas</code>: imprime <strong>4</strong>. Campo privado de <code>Auto</code>, accesible dentro de <code>Auto</code>.<br>
+      <strong>L6</strong> — <code>v.marca</code> en Main: imprime <strong>"Toyota"</strong>. <code>v</code> tiene tipo estático <code>Vehiculo</code> → se resuelve el campo de <code>Vehiculo</code>. Los campos no son polimórficos en Java.<br>
+      <strong>L7</strong> — <code>v.anio</code> en Main: <strong>Error de compilación</strong>. <code>anio</code> es <code>protected</code> y <code>Main</code> está en otro paquete (<code>main</code>) y no es subclase de <code>Vehiculo</code>.<br>
+      <strong>L8</strong> — <code>v.totalVehiculos</code> tras asignar 10: imprime <strong>10</strong>. La variable estática fue seteada a 10.<br>
+      <strong>L9</strong> — <code>Vehiculo.totalVehiculos</code> tras <code>new Auto(...)</code>: imprime <strong>11</strong>. El constructor de <code>Auto</code> llama a <code>super()</code> que hace <code>totalVehiculos++</code>.
+    </div>
+  </div>
+
+  <div class="open-q">
+    <p class="q-label">ii) ¿SH1 genera error de compilación? ¿Qué campo <code>marca</code> es visible en cada contexto?</p>
+    <button class="reveal-btn" onclick="toggleReveal(this)">Ver respuesta ▾</button>
+    <div class="reveal-answer">
+      <strong>No genera error.</strong> El shadowing de campos es legal en Java — coexisten dos campos distintos con el mismo nombre.<br><br>
+      <strong>Dentro de <code>Auto</code>:</strong> <code>marca</code> sin calificar resuelve al campo de <code>Auto</code> ("auto"). Para acceder al de <code>Vehiculo</code> se usa <code>super.marca</code>.<br>
+      <strong>Desde <code>Main</code> con variable tipo <code>Vehiculo</code>:</strong> <code>v.marca</code> resuelve al campo de <code>Vehiculo</code> ("Toyota"). Los atributos se resuelven por tipo <em>estático</em>, no dinámico.
+    </div>
+  </div>
+
+  <div class="open-q">
+    <p class="q-label">iii) ¿Puede Main acceder a <code>v.anio</code>? ¿Y si Main estuviera en el paquete <code>transporte</code>?</p>
+    <button class="reveal-btn" onclick="toggleReveal(this)">Ver respuesta ▾</button>
+    <div class="reveal-answer">
+      <strong>Main en paquete <code>main</code>:</strong> No puede. <code>anio</code> es <code>protected</code>. Main no es subclase de <code>Vehiculo</code> ni está en el paquete <code>transporte</code> → error de compilación.<br><br>
+      <strong>Main en paquete <code>transporte</code>:</strong> Sí puede. En Java, <code>protected</code> incluye acceso desde cualquier clase del <em>mismo paquete</em>, aunque no sea subclase.
+    </div>
+  </div>
+
+  <div class="ej-box" style="margin-top:1rem;">
+    <table class="vf-table">
+      <thead><tr><th>#</th><th>Afirmación</th><th style="min-width:70px">V/F</th><th>Justificación</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td>L6 imprime "Toyota" porque <code>v</code> tiene tipo dinámico <code>Auto</code> y los atributos se resuelven por tipo dinámico como los métodos.</td>
+          <td><span class="vf-badge vf-f">F</span></td>
+          <td>L6 sí imprime "Toyota", pero la justificación es incorrecta. Los atributos en Java se resuelven por <strong>tipo estático</strong>, no dinámico. Como <code>v</code> tiene tipo estático <code>Vehiculo</code>, se accede al campo <code>marca</code> de <code>Vehiculo</code> = "Toyota". Si fuera por tipo dinámico imprimiría "auto".</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td>Un atributo <code>protected</code> en Java es accesible desde cualquier subclase, incluso en paquete diferente.</td>
+          <td><span class="vf-badge vf-v">V</span></td>
+          <td>Correcto. <code>protected</code> en Java permite acceso desde: la propia clase, todas sus subclases (sin importar el paquete), y clases del mismo paquete. Una subclase en otro paquete puede acceder a miembros <code>protected</code> de su superclase.</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td>SH1 genera error de compilación porque no se puede redeclarar un atributo con el mismo nombre que en la superclase.</td>
+          <td><span class="vf-badge vf-f">F</span></td>
+          <td>El shadowing de campos es completamente legal en Java. No genera error. Los dos campos coexisten — el de la subclase oculta al de la superclase dentro del contexto de la subclase.</td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td>Después de <code>Vehiculo.totalVehiculos = 10</code>, L8 imprime 10 y L9 imprime 11.</td>
+          <td><span class="vf-badge vf-v">V</span></td>
+          <td>Correcto. L8 lee el valor estático = 10. Luego se crea <code>new Auto("Ford", ...)</code> cuyo constructor llama a <code>super()</code> que ejecuta <code>totalVehiculos++</code> → 11. L9 lo confirma.</td>
+        </tr>
+        <tr>
+          <td>5</td>
+          <td><code>getPrecio()</code> en L4 puede acceder a <code>precio</code> aunque sea <code>private</code> en <code>Vehiculo</code>, porque <code>getPrecio()</code> está definido en <code>Vehiculo</code>.</td>
+          <td><span class="vf-badge vf-v">V</span></td>
+          <td>Correcto. Los miembros <code>private</code> son accesibles dentro de la clase donde están declarados. <code>getPrecio()</code> está definido en <code>Vehiculo</code> — puede acceder a <code>precio</code> sin problema.</td>
+        </tr>
+        <tr>
+          <td>6</td>
+          <td>En C++, un miembro <code>protected</code> de una clase base es accesible desde cualquier clase en la misma unidad de traducción, aunque no sea subclase.</td>
+          <td><span class="vf-badge vf-f">F</span></td>
+          <td>C++ no tiene el concepto de "mismo paquete". En C++, <code>protected</code> solo da acceso a la propia clase y sus subclases — punto. Una clase no relacionada en el mismo archivo no tiene acceso.</td>
+        </tr>
+        <tr>
+          <td>7</td>
+          <td>Si se elimina SH1, L1 y L6 imprimirán el mismo valor.</td>
+          <td><span class="vf-badge vf-v">V</span></td>
+          <td>Sin SH1, el único campo <code>marca</code> es el de <code>Vehiculo</code> = "Toyota". L1 (dentro de <code>info()</code> de <code>Auto</code>) y L6 (con tipo estático <code>Vehiculo</code>) accederían al mismo campo con el mismo valor.</td>
+        </tr>
+        <tr>
+          <td>8</td>
+          <td>Declarar <code>totalVehiculos</code> como <code>protected</code> en vez de package-private restringiría el acceso desde <code>Main</code> si está en otro paquete.</td>
+          <td><span class="vf-badge vf-f">F</span></td>
+          <td>Al contrario: <code>protected</code> es <em>más permisivo</em> que package-private (sin modificador). Package-private solo da acceso dentro del mismo paquete. <code>protected</code> además da acceso a subclases en cualquier paquete. Cambiar a <code>protected</code> ampliaría el acceso, no lo restringiría.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ─── EJ 3: VIRTUALES C++ vs JAVA ──────────────────────── -->
+  <div class="ej-header">
+    <span class="ej-num">Ejercicio 3</span>
+    <span class="ej-title">Métodos Virtuales — C++ vs Java (Figuras Geométricas)</span>
+  </div>
+  <p style="font-size:0.88rem; color:var(--ink2); margin-bottom:1rem;"><code>Figura</code> y <code>Circulo</code> en ambos lenguajes. <code>area()</code> es virtual/override. <code>perimetro()</code> no es virtual en C++ y es <code>final</code> en Java.</p>
+
+  <div class="open-q">
+    <p class="q-label">i) Dispatch y resultado de cada línea marcada</p>
+    <button class="reveal-btn" onclick="toggleReveal(this)">Ver respuesta ▾</button>
+    <div class="reveal-answer">
+      <strong>C++ (f = puntero a Circulo con radio=5):</strong><br>
+      <strong>LC1</strong> <code>f-&gt;area()</code>: dispatch <strong>dinámico</strong> (virtual) → <code>Circulo::area()</code> → <code>3.14159 × 25 ≈ 78.54</code><br>
+      <strong>LC2</strong> <code>f-&gt;perimetro()</code>: dispatch <strong>estático</strong> (no virtual) → <code>Figura::perimetro()</code> → <strong>0.0</strong><br>
+      <strong>LC3</strong> <code>f-&gt;describir()</code>: dispatch <strong>dinámico</strong> (virtual) → <code>Circulo::describir()</code> → imprime <strong>"Circulo r=5"</strong><br>
+      <strong>LC4</strong> <code>fig.area()</code>: objeto concreto de tipo <code>Figura</code>, dispatch <strong>dinámico</strong> → <code>Figura::area()</code> → <strong>0.0</strong> (no hay objeto de subclase)<br><br>
+      <strong>Java (f = referencia Figura apuntando a Circulo con radio=5):</strong><br>
+      <strong>LJ1</strong> <code>f.area()</code>: dispatch <strong>dinámico</strong> (virtual por defecto) → <code>Circulo.area()</code> → <code>Math.PI × 25 ≈ 78.54</code><br>
+      <strong>LJ2</strong> <code>f.perimetro()</code>: <code>final</code> → dispatch <strong>dinámico</strong> igual, pero solo existe una versión (no puede sobreescribirse) → <code>Figura.perimetro()</code> → <strong>0.0</strong><br>
+      <strong>LJ3</strong> <code>f.describir()</code>: dispatch <strong>dinámico</strong> → <code>Circulo.describir()</code> → imprime <strong>"Circulo r=5.0"</strong>
+    </div>
+  </div>
+
+  <div class="open-q">
+    <p class="q-label">ii) ¿Por qué LC2 usa dispatch estático aunque el objeto sea un Circulo?</p>
+    <button class="reveal-btn" onclick="toggleReveal(this)">Ver respuesta ▾</button>
+    <div class="reveal-answer">
+      En C++, el dispatch dinámico solo se activa cuando el método está declarado <code>virtual</code> en la clase base. <code>perimetro()</code> en <code>Figura</code> no tiene <code>virtual</code> → el compilador resuelve la llamada en tiempo de compilación según el tipo estático del puntero (<code>Figura*</code>) → siempre llama a <code>Figura::perimetro()</code> = 0.0.<br><br>
+      <strong>Si fuera virtual:</strong> el dispatch sería dinámico → llamaría a <code>Circulo::perimetro()</code> → <code>2 × 3.14159 × 5 ≈ 31.4</code>.
+    </div>
+  </div>
+
+  <div class="open-q">
+    <p class="q-label">iii) ¿Qué pasa si en Java se intenta sobreescribir <code>perimetro()</code>?</p>
+    <button class="reveal-btn" onclick="toggleReveal(this)">Ver respuesta ▾</button>
+    <div class="reveal-answer">
+      <strong>En <code>Circulo</code>:</strong> error de compilación. <code>perimetro()</code> es <code>final</code> en <code>Figura</code> — el compilador rechaza cualquier intento de <code>@Override</code>.<br><br>
+      <strong>Desde una subclase de <code>Circulo</code> (ej. <code>CirculoGrande extends Circulo</code>):</strong> también error de compilación. <code>final</code> en la clase base se propaga — ninguna subclase en ningún nivel de la jerarquía puede sobreescribirlo.
+    </div>
+  </div>
+
+  <div class="ej-box" style="margin-top:1rem;">
+    <table class="vf-table">
+      <thead><tr><th>#</th><th>Afirmación</th><th style="min-width:70px">V/F</th><th>Justificación</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td>En C++, un método no virtual puede ser redefinido por una subclase, pero la versión invocada depende del tipo estático del puntero.</td>
+          <td><span class="vf-badge vf-v">V</span></td>
+          <td>Correcto. Una subclase puede definir un método con el mismo nombre (hiding), pero sin <code>virtual</code> el compilador siempre usa el tipo estático del puntero para resolver la llamada. Es la diferencia entre hiding y overriding.</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td>En Java, <code>final</code> en un método impide que sea heredado por las subclases.</td>
+          <td><span class="vf-badge vf-f">F</span></td>
+          <td><code>final</code> impide <em>sobreescribir</em>, no heredar. Las subclases heredan el método <code>final</code> y pueden usarlo normalmente — simplemente no pueden redefinirlo.</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td>En C++, si el destructor de <code>Figura</code> no fuera virtual, hacer <code>delete f</code> (donde f apunta a un Circulo) tendría comportamiento indefinido.</td>
+          <td><span class="vf-badge vf-v">V</span></td>
+          <td>Correcto. Sin destructor virtual, <code>delete f</code> llama solo al destructor de <code>Figura</code> (tipo estático), omitiendo el de <code>Circulo</code>. Si <code>Circulo</code> tiene recursos propios (memoria dinámica), hay memory leak. El estándar C++ define esto como comportamiento indefinido.</td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td>En Java, todos los métodos de instancia —incluso sin <code>@Override</code>— se resuelven en tiempo de ejecución según el tipo dinámico.</td>
+          <td><span class="vf-badge vf-v">V</span></td>
+          <td>Correcto. En Java todos los métodos de instancia son virtuales por defecto. <code>@Override</code> es una anotación opcional de buena práctica — no cambia el mecanismo de dispatch. La excepción son los métodos <code>final</code> y <code>static</code>.</td>
+        </tr>
+        <tr>
+          <td>5</td>
+          <td>Una clase abstracta en C++ no puede instanciarse, incluso si el método puramente virtual tiene implementación fuera de la clase.</td>
+          <td><span class="vf-badge vf-v">V</span></td>
+          <td>La declaración <code>= 0</code> hace a la clase abstracta independientemente de si existe una implementación externa. La instanciación directa se prohíbe en tiempo de compilación.</td>
+        </tr>
+        <tr>
+          <td>6</td>
+          <td>Declarar una clase como <code>final</code> en Java equivale exactamente a declarar todos sus métodos como <code>final</code>: el efecto observable es idéntico.</td>
+          <td><span class="vf-badge vf-f">F</span></td>
+          <td>No son equivalentes. Una clase <code>final</code> no puede ser extendida en absoluto. Con todos los métodos <code>final</code>, sí se pueden crear subclases — solo que no pueden sobreescribir ningún método. La diferencia es observable: la subclase puede agregar métodos nuevos o heredar los <code>final</code>.</td>
+        </tr>
+        <tr>
+          <td>7</td>
+          <td>En C++, el operador <code>override</code> en la subclase es obligatorio para que el dispatch dinámico funcione correctamente.</td>
+          <td><span class="vf-badge vf-f">F</span></td>
+          <td><code>override</code> es opcional. El dispatch dinámico funciona siempre que el método en la base sea <code>virtual</code> y la subclase lo redefina con la misma firma. <code>override</code> solo le pide al compilador que verifique que efectivamente se está sobreescribiendo algo — es una red de seguridad, no un requisito funcional.</td>
+        </tr>
+        <tr>
+          <td>8</td>
+          <td>En Java, un método <code>static</code> puede sobreescribirse con <code>@Override</code> logrando dispatch dinámico.</td>
+          <td><span class="vf-badge vf-f">F</span></td>
+          <td>Los métodos <code>static</code> no pueden sobreescribirse — pertenecen a la clase, no a la instancia. Una subclase puede ocultar un método estático con otro del mismo nombre (hiding), pero no con <code>@Override</code> — el compilador rechaza esa anotación en métodos estáticos.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ─── EJ 4: PASAJE DE PARÁMETROS ───────────────────────── -->
+  <div class="ej-header">
+    <span class="ej-num">Ejercicio 4</span>
+    <span class="ej-title">Pasaje de Parámetros en Java — Contador</span>
+  </div>
+  <p style="font-size:0.88rem; color:var(--ink2); margin-bottom:1rem;">Java siempre pasa por valor. Para objetos, el valor copiado es la referencia. Hay un método nuevo: <code>intercambiarContenido</code> que sí logra el swap mutando los campos.</p>
+
+  <div class="open-q">
+    <p class="q-label">i) ¿Qué imprime cada línea L1–L10?</p>
+    <button class="reveal-btn" onclick="toggleReveal(this)">Ver respuesta ▾</button>
+    <div class="reveal-answer">
+      <strong>L1</strong> — <code>x</code> tras <code>intercambiar(x,y)</code>: <strong>Contador(3)</strong>. <code>intercambiar</code> solo swappea las copias locales de las referencias — x e y en main no cambian.<br>
+      <strong>L2</strong> — <code>y</code>: <strong>Contador(7)</strong>. Mismo motivo.<br>
+      <strong>L3</strong> — <code>p</code> tras <code>triplicar(p)</code>: <strong>Contador(12)</strong>. <code>c.valor = c.valor * 3</code> muta el objeto original a través de la referencia copiada. 4 × 3 = 12.<br>
+      <strong>L4</strong> — <code>q</code> tras <code>resetear(q)</code>: <strong>Contador(9)</strong>. <code>c = new Contador(0)</code> reasigna la copia local — q en main sigue apuntando a Contador(9).<br>
+      <strong>L5</strong> — <code>num</code> tras <code>sumar(num, 10)</code>: <strong>50</strong>. Primitivo — copia del valor. La modificación local no afecta al original.<br>
+      <strong>L6</strong> — <code>arr[0]</code> tras <code>modificarArreglo(arr)</code>: <strong>10</strong>. A1 muta el elemento del arreglo original. 2 × 5 = 10.<br>
+      <strong>L7</strong> — <code>arr[1]</code>: <strong>4</strong>. A2 reasigna la referencia local — el arreglo original no cambia, arr[1] sigue siendo 4.<br>
+      <strong>L8</strong> — <code>arr.length</code>: <strong>3</strong>. El arreglo original tiene 3 elementos — A2 no lo afectó.<br>
+      <strong>L9</strong> — <code>u</code> tras <code>intercambiarContenido(u,v)</code>: <strong>Contador(2)</strong>. IC1 swappea los valores de los campos — muta los objetos originales.<br>
+      <strong>L10</strong> — <code>v</code>: <strong>Contador(1)</strong>. Swappeado correctamente.
+    </div>
+  </div>
+
+  <div class="open-q">
+    <p class="q-label">ii) ¿Por qué <code>intercambiar</code> no funciona pero <code>intercambiarContenido</code> sí?</p>
+    <button class="reveal-btn" onclick="toggleReveal(this)">Ver respuesta ▾</button>
+    <div class="reveal-answer">
+      <strong><code>intercambiar</code> (SW1-SW2):</strong> recibe copias de las referencias a x e y. Swappear las copias (<code>a = b; b = tmp</code>) cambia a qué objeto apuntan los parámetros locales — las variables originales <code>x</code> e <code>y</code> en main siguen apuntando a los mismos objetos de siempre. Es imposible cambiar a qué objeto apunta una variable del llamador en Java.<br><br>
+      <strong><code>intercambiarContenido</code> (IC1):</strong> en lugar de swappear las referencias, swappea los <em>valores internos</em> de los objetos (<code>a.valor</code> y <code>b.valor</code>). Ambas copias de las referencias apuntan a los mismos objetos que x e y en main — al mutar sus campos, el cambio es visible desde afuera.
+    </div>
+  </div>
+
+  <div class="open-q">
+    <p class="q-label">iii) Método <code>decrementar(int n)</code> — por qué falla y dos estrategias</p>
+    <button class="reveal-btn" onclick="toggleReveal(this)">Ver respuesta ▾</button>
+    <div class="reveal-answer">
+      <strong>Por qué falla:</strong> <code>int</code> es primitivo — Java copia el valor. <code>n = n - 1</code> modifica la copia local sin efecto sobre la variable original.<br><br>
+      <strong>Estrategia 1 — retornar el valor:</strong>
+      <code style="display:block; background:var(--code-bg); color:var(--code-fg); padding:8px 12px; border-radius:6px; font-size:0.8rem; margin:6px 0;">
+static int decrementar(int n) { return n - 1; }<br>
+// en main:<br>
+num = decrementar(num);
+      </code>
+      <strong>Estrategia 2 — usar objeto contenedor:</strong>
+      <code style="display:block; background:var(--code-bg); color:var(--code-fg); padding:8px 12px; border-radius:6px; font-size:0.8rem; margin:6px 0;">
+static void decrementar(Contador c) { c.valor = c.valor - 1; }<br>
+// en main:<br>
+Contador num = new Contador(50);<br>
+decrementar(num);  // num.valor == 49
+      </code>
+      Alternativa a la 2: usar <code>int[]</code> de un solo elemento como wrapper de primitivo.
+    </div>
+  </div>
+
+  <div class="ej-box" style="margin-top:1rem;">
+    <table class="vf-table">
+      <thead><tr><th>#</th><th>Afirmación</th><th style="min-width:70px">V/F</th><th>Justificación</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td>Después de <code>intercambiar(x, y)</code>, x apunta a <code>Contador(7)</code> e y apunta a <code>Contador(3)</code>.</td>
+          <td><span class="vf-badge vf-f">F</span></td>
+          <td>Java pasa las referencias por valor. El swap dentro del método afecta solo a los parámetros locales. x sigue apuntando a <code>Contador(3)</code> e y a <code>Contador(7)</code>.</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td><code>triplicar</code> modifica el objeto original porque accede al objeto a través de la referencia copiada y muta su estado interno.</td>
+          <td><span class="vf-badge vf-v">V</span></td>
+          <td>Correcto. Aunque la referencia es una copia, ambas (original y copia) apuntan al mismo objeto en el heap. Mutar <code>c.valor</code> modifica el estado del objeto compartido — visible desde main.</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td>Dentro de <code>resetear</code>, RE1 crea un nuevo objeto, pero <code>q</code> en main sigue apuntando a <code>Contador(9)</code>.</td>
+          <td><span class="vf-badge vf-v">V</span></td>
+          <td>Correcto. <code>c = new Contador(0)</code> reasigna la copia local del parámetro — no afecta la referencia original <code>q</code> en main.</td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td>Si el parámetro de <code>sumar</code> fuera <code>Integer</code>, el valor de <code>num</code> en main se vería modificado porque <code>Integer</code> es tipo referencia.</td>
+          <td><span class="vf-badge vf-f">F</span></td>
+          <td><code>Integer</code> es inmutable en Java. <code>n = n + delta</code> crea un nuevo <code>Integer</code> y lo asigna a la copia local — no modifica el original. Además, Java aplica autoboxing/unboxing, por lo que la semántica sigue siendo la misma que con <code>int</code>.</td>
+        </tr>
+        <tr>
+          <td>5</td>
+          <td>A1 modifica el arreglo original visible desde main, pero A2 no reemplaza el arreglo original.</td>
+          <td><span class="vf-badge vf-v">V</span></td>
+          <td>A1 muta el contenido del arreglo a través de la referencia copiada — visible desde main. A2 reasigna la referencia local del parámetro — el arreglo original en main no cambia.</td>
+        </tr>
+        <tr>
+          <td>6</td>
+          <td><code>intercambiarContenido</code> logra intercambiar los valores porque Java en ese caso pasa los objetos por referencia.</td>
+          <td><span class="vf-badge vf-f">F</span></td>
+          <td>Java siempre pasa por valor. <code>intercambiarContenido</code> funciona porque muta los <em>campos internos</em> de los objetos, no porque pase por referencia. La diferencia es conceptualmente importante: no se puede cambiar a qué objeto apunta la variable del llamador.</td>
+        </tr>
+        <tr>
+          <td>7</td>
+          <td>Es posible simular pasaje por referencia de un primitivo en Java usando un arreglo de un elemento o un objeto contenedor.</td>
+          <td><span class="vf-badge vf-v">V</span></td>
+          <td>Correcto. Ambos son patrones válidos. Un <code>int[] n = {valor}</code> o un <code>Contador c</code> permiten que el método modifique el contenido mutable y el cambio sea visible en el llamador.</td>
+        </tr>
+        <tr>
+          <td>8</td>
+          <td>El mecanismo de Java para objetos es equivalente al pasaje por referencia de C++ (<code>void f(Contador&amp; c)</code>) porque en ambos casos el método puede modificar el estado interno del objeto original.</td>
+          <td><span class="vf-badge vf-f">F</span></td>
+          <td>El efecto de modificar el estado interno es similar, pero los mecanismos son distintos. Con referencias C++ (<code>&amp;</code>), el método también puede cambiar a qué objeto apunta la variable del llamador (swap real). En Java eso es imposible — la variable del llamador siempre mantiene su referencia original.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+<!-- /tab-simulacro -->
 
 </div><!-- /content -->
 
