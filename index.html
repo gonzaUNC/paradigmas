@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resumen POO & Actores</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #1a1523;
+    --ink2: #3d3550;
+    --muted: #7a7090;
+    --line: #e8e4f0;
+    --page: #faf9fb;
+    --surface: #ffffff;
+    --surface2: #f4f1fa;
+    --surface3: #ede9f8;
+    --accent: #6d3cf5;
+    --accent2: #b347e8;
+    --accent-light: #f0ebff;
+    --warn: #c94f00;
+    --warn-bg: #fff4ed;
+    --ok: #1a7a4a;
+    --ok-bg: #edfaf3;
+    --info: #0c5fa0;
+    --info-bg: #edf5ff;
+    --code-bg: #1a1523;
+    --code-fg: #d4b8ff;
+    --yellow: #f5c000;
+    --pink: #e84393;
+    --teal: #00a896;
+    --tag-bg: #f0ebff;
+    --tag-fg: #5a2db5;
+    font-size: 16px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--page);
+    color: var(--ink);
+    line-height: 1.65;
+    min-height: 100vh;
+  }
+
+  /* HERO */
+  .hero {
+    background: var(--ink);
+    padding: 3.5rem 2rem 3rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 300px; height: 300px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #6d3cf540 0%, transparent 70%);
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -40px; left: 40px;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #b347e830 0%, transparent 70%);
+  }
+  .hero-inner { max-width: 860px; margin: 0 auto; position: relative; z-index: 1; }
+  .hero-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent2);
+    margin-bottom: 1rem;
+  }
+  .hero h1 {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 700;
+    color: #ffffff;
+    line-height: 1.15;
+    margin-bottom: 1rem;
+  }
+  .hero h1 em { color: var(--accent2); font-style: italic; }
+  .hero-sub {
+    font-size: 1rem;
+    color: #b0a8c8;
+    max-width: 520px;
+    line-height: 1.7;
+  }
+  .hero-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 1.8rem; }
+  .hero-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    padding: 4px 12px;
+    border-radius: 100px;
+    border: 1px solid #ffffff25;
+    color: #c8c0de;
+    letter-spacing: 0.05em;
+  }
+
+  /* NAV TABS */
+  .nav-wrap {
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .nav-inner { max-width: 860px; margin: 0 auto; display: flex; overflow-x: auto; }
+  .tab-btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--muted);
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    padding: 1rem 1.25rem;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 0.15s, border-color 0.15s;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .tab-btn .num {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--line);
+    color: var(--muted);
+    font-size: 0.65rem;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 600;
+    transition: background 0.15s, color 0.15s;
+  }
+  .tab-btn:hover { color: var(--ink); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .tab-btn.active .num { background: var(--accent); color: white; }
+
+  /* CONTENT */
+  .content { max-width: 860px; margin: 0 auto; padding: 2.5rem 2rem 5rem; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* TYPOGRAPHY */
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.5rem;
+  }
+  h2 {
+    font-family: 'Fraunces', serif;
+    font-size: 1.9rem;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.2;
+    margin-bottom: 0.5rem;
+  }
+  h3 {
+    font-family: 'Fraunces', serif;
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--ink);
+    margin: 2rem 0 0.6rem;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  h3::before {
+    content: '';
+    display: inline-block;
+    width: 4px; height: 18px;
+    background: var(--accent);
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+  p { color: var(--ink2); margin-bottom: 0.75rem; font-size: 0.95rem; line-height: 1.75; }
+  .lead { font-size: 1.05rem; color: var(--ink2); line-height: 1.8; margin-bottom: 1.5rem; border-left: 3px solid var(--accent); padding-left: 1.2rem; }
+
+  /* CARDS GRID */
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 1.25rem;
+  }
+  .card-icon { font-size: 1.5rem; margin-bottom: 0.6rem; }
+  .card h4 { font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: 0.9rem; color: var(--ink); margin-bottom: 0.4rem; }
+  .card p { font-size: 0.85rem; margin: 0; color: var(--muted); line-height: 1.6; }
+  .card.accent { background: var(--accent-light); border-color: #c5aff5; }
+  .card.accent h4 { color: var(--accent); }
+
+  /* CALLOUTS */
+  .callout {
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    margin: 1.25rem 0;
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    font-size: 0.88rem;
+    line-height: 1.65;
+  }
+  .callout .icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+  .callout-body { color: inherit; }
+  .callout-body strong { display: block; margin-bottom: 2px; font-weight: 600; }
+  .warn-callout { background: var(--warn-bg); color: #7a2e00; border: 1px solid #ffd4b0; }
+  .ok-callout   { background: var(--ok-bg);   color: #0f4a2a; border: 1px solid #a8e8c5; }
+  .info-callout { background: var(--info-bg);  color: #073a6a; border: 1px solid #a8d4f5; }
+  .tip-callout  { background: var(--surface3); color: var(--ink2); border: 1px solid #c5aff5; }
+
+  /* CODE */
+  .code-block {
+    background: var(--code-bg);
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--code-fg);
+    margin: 1rem 0;
+    overflow-x: auto;
+    line-height: 1.7;
+  }
+  .code-block .kw { color: #ff7eb6; }
+  .code-block .cm { color: #7a6e98; font-style: italic; }
+  .code-block .st { color: #a8f5b0; }
+  code {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.82em;
+    background: var(--surface3);
+    color: var(--accent);
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+
+  /* COMPARISON TABLE */
+  .cmp-table { width: 100%; border-collapse: collapse; margin: 1.25rem 0; font-size: 0.85rem; }
+  .cmp-table th {
+    background: var(--ink);
+    color: white;
+    padding: 0.6rem 1rem;
+    text-align: left;
+    font-weight: 500;
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+  }
+  .cmp-table th:first-child { border-radius: 8px 0 0 0; }
+  .cmp-table th:last-child  { border-radius: 0 8px 0 0; }
+  .cmp-table td { padding: 0.6rem 1rem; border-bottom: 1px solid var(--line); color: var(--ink2); vertical-align: top; }
+  .cmp-table tr:nth-child(even) td { background: var(--surface2); }
+  .cmp-table .badge {
+    display: inline-block;
+    font-size: 0.7rem;
+    padding: 2px 8px;
+    border-radius: 100px;
+    font-weight: 500;
+  }
+  .badge-purple { background: var(--accent-light); color: var(--tag-fg); }
+  .badge-orange { background: #fff0e0; color: #8a4000; }
+  .badge-green  { background: #e8faf0; color: #1a6040; }
+  .badge-blue   { background: #e8f0ff; color: #1a3a8a; }
+
+  /* BULLET LIST */
+  .styled-list { list-style: none; padding: 0; margin: 0.75rem 0 1.25rem; }
+  .styled-list li {
+    padding: 0.45rem 0 0.45rem 1.4rem;
+    position: relative;
+    font-size: 0.9rem;
+    color: var(--ink2);
+    border-bottom: 1px solid var(--line);
+    line-height: 1.65;
+  }
+  .styled-list li:last-child { border-bottom: none; }
+  .styled-list li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* ACCORDION */
+  .accordion { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin: 1.25rem 0; }
+  .acc-item { border-bottom: 1px solid var(--line); }
+  .acc-item:last-child { border-bottom: none; }
+  .acc-btn {
+    width: 100%; background: none; border: none; text-align: left;
+    padding: 0.9rem 1.25rem; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; font-size: 0.88rem; font-weight: 500;
+    color: var(--ink); display: flex; justify-content: space-between; align-items: center;
+    transition: background 0.15s;
+  }
+  .acc-btn:hover { background: var(--surface2); }
+  .acc-btn.open { color: var(--accent); background: var(--accent-light); }
+  .acc-arrow { transition: transform 0.2s; font-size: 0.75rem; color: var(--muted); }
+  .acc-btn.open .acc-arrow { transform: rotate(180deg); color: var(--accent); }
+  .acc-body {
+    display: none; padding: 0 1.25rem 1rem; font-size: 0.88rem;
+    color: var(--ink2); line-height: 1.7; background: var(--surface);
+  }
+  .acc-body.open { display: block; }
+
+  /* GLOSS TABLE */
+  .gloss { display: grid; gap: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin: 1.25rem 0; }
+  .gloss-row { display: grid; grid-template-columns: 140px 1fr; border-bottom: 1px solid var(--line); }
+  .gloss-row:last-child { border-bottom: none; }
+  .gloss-row:nth-child(even) { background: var(--surface2); }
+  .gloss-term {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--accent);
+    padding: 0.6rem 0.9rem;
+    border-right: 1px solid var(--line);
+    display: flex; align-items: center;
+    font-weight: 500;
+  }
+  .gloss-def { font-size: 0.84rem; color: var(--ink2); padding: 0.6rem 0.9rem; line-height: 1.6; }
+
+  /* DIVIDER */
+  .divider { border: none; border-top: 1px solid var(--line); margin: 2rem 0; }
+
+  /* TWO COL */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1.25rem 0; }
+  @media (max-width: 600px) { .two-col { grid-template-columns: 1fr; } }
+  .col-box {
+    border: 1px solid var(--line); border-radius: 10px;
+    padding: 1rem 1.1rem; background: var(--surface);
+  }
+  .col-box h5 {
+    font-size: 0.8rem; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.08em; margin-bottom: 0.75rem;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .col-box ul { list-style: none; padding: 0; }
+  .col-box ul li { font-size: 0.84rem; color: var(--ink2); padding: 3px 0; }
+  .col-box ul li::before { content: '• '; color: var(--accent); }
+
+  /* FOOTER */
+  .study-footer {
+    text-align: center;
+    padding: 3rem 2rem;
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+  }
+  .study-footer p { font-size: 0.85rem; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-inner">
+    <p class="hero-eyebrow">resumen de estudio · 2025</p>
+    <h1>POO &amp; Modelo de <em>Actores</em></h1>
+    <p class="hero-sub">Todo lo que necesitás para el parcial, ordenado para que lo leas en menos de 30 minutos y no te mates en el intento.</p>
+    <div class="hero-tags">
+      <span class="hero-tag">Programación Reactiva</span>
+      <span class="hero-tag">Modelo de Actores</span>
+      <span class="hero-tag">OOP · Mitchell</span>
+      <span class="hero-tag">Java / Scala / C++</span>
+      <span class="hero-tag">Gestión de Memoria</span>
+    </div>
+  </div>
+</div>
+
+<div class="nav-wrap">
+  <div class="nav-inner">
+    <button class="tab-btn active" onclick="showTab('actores', this)"><span class="num">1</span> Actores</button>
+    <button class="tab-btn" onclick="showTab('futures', this)"><span class="num">2</span> Futures</button>
+    <button class="tab-btn" onclick="showTab('oop', this)"><span class="num">3</span> OOP</button>
+    <button class="tab-btn" onclick="showTab('lenguajes', this)"><span class="num">4</span> Lenguajes</button>
+    <button class="tab-btn" onclick="showTab('memoria', this)"><span class="num">5</span> Memoria</button>
+    <button class="tab-btn" onclick="showTab('glosario', this)"><span class="num">6</span> Glosario</button>
+  </div>
+</div>
+
+<div class="content">
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- TAB 1: ACTORES -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div id="tab-actores" class="tab-panel active">
+  <p class="section-label">Programación Reactiva</p>
+  <h2>El Modelo de Actores</h2>
+  <p class="lead">Un actor es la unidad fundamental de cómputo. Está dormido hasta que le llega un mensaje — ahí despierta, lo procesa y decide qué hacer con el siguiente.</p>
+
+  <h3>Las tres acciones básicas</h3>
+  <p>Al recibir un mensaje, un actor puede hacer exactamente tres cosas:</p>
+  <div class="cards">
+    <div class="card accent">
+      <div class="card-icon">📨</div>
+      <h4>Enviar mensajes</h4>
+      <p>A sí mismo o a otros actores. Siempre de forma asincrónica con el operador <code>!</code>.</p>
+    </div>
+    <div class="card accent">
+      <div class="card-icon">🏗️</div>
+      <h4>Crear actores hijos</h4>
+      <p>Con <code>context.actorOf</code>. El actor padre supervisa a sus hijos.</p>
+    </div>
+    <div class="card accent">
+      <div class="card-icon">🔄</div>
+      <h4>Cambiar comportamiento</h4>
+      <p>Con <code>context.become</code>. Así se modelan máquinas de estado sin variables de control.</p>
+    </div>
+  </div>
+
+  <h3>Pasaje de mensajes — la regla de oro</h3>
+  <p>Toda comunicación es exclusivamente mediante mensajes <strong>inmutables</strong> enviados de forma <strong>asincrónica</strong>.</p>
+  <ul class="styled-list">
+    <li>El emisor usa <code>!</code> (tell) y <strong>no se bloquea</strong> — sigue ejecutando inmediatamente.</li>
+    <li>El mensaje se encola en la <em>mailbox</em> del receptor y se procesa cuando le toca.</li>
+    <li>No se garantiza el orden de llegada entre distintos actores.</li>
+  </ul>
+  <div class="callout warn-callout">
+    <span class="icon">⚠️</span>
+    <div class="callout-body">
+      <strong>¿Por qué inmutables?</strong>
+      Si el mensaje fuera mutable, el emisor podría modificarlo después del envío pero antes de que el receptor lo procese — causando estados inconsistentes. Las <code>case class</code> de Scala son la herramienta perfecta para esto.
+    </div>
+  </div>
+
+  <h3>Estado mutable compartido — el gran enemigo</h3>
+  <p>Ocurre cuando dos o más actores acceden y modifican la misma variable <em>sin pasar por mensajes</em>. Consecuencias:</p>
+  <ul class="styled-list">
+    <li>Rompe el encapsulamiento del actor.</li>
+    <li>Introduce condiciones de carrera (<em>race conditions</em>).</li>
+    <li>Hace el sistema no determinístico — resultados impredecibles.</li>
+    <li>El actor deja de ser declarativo porque produce efectos visibles fuera de sí mismo.</li>
+  </ul>
+
+  <h3>Ausencia de sección crítica</h3>
+  <p>Cada actor procesa <strong>un solo mensaje a la vez</strong>. Por eso no hay concurrencia interna y el estado privado no necesita sincronización.</p>
+  <div class="callout warn-callout">
+    <span class="icon">🚫</span>
+    <div class="callout-body">
+      <strong>Usar <code>synchronized</code> en un actor es un error conceptual.</strong>
+      Bloquea el hilo del dispatcher, elimina las ventajas de la asincronía y aumenta el riesgo de deadlock y livelock.
+    </div>
+  </div>
+  <div class="callout tip-callout">
+    <span class="icon">💡</span>
+    <div class="callout-body">
+      <strong>Pero ojo:</strong> que no haya sección crítica interna no elimina el riesgo de deadlock a nivel sistema. Ejemplo clásico: dos actores que se esperan mutuamente con mensajes bloqueantes.
+    </div>
+  </div>
+
+  <hr class="divider">
+  <h3>Propiedades de un sistema reactivo</h3>
+  <div class="cards">
+    <div class="card">
+      <div class="card-icon">⚡</div>
+      <h4>Elasticidad</h4>
+      <p>Ajustar recursos según la carga. En Akka: crear/destruir actores o usar routers con <code>DefaultResizer</code>.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🛡️</div>
+      <h4>Robustez / Resiliencia</h4>
+      <p>Recuperarse de fallos. Se logra con estrategias de supervisión: <code>OneForOne</code> o <code>AllForOne</code> con directivas Restart, Resume, Stop o Escalate.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🕐</div>
+      <h4>Reactividad</h4>
+      <p>Responder a tiempo incluso bajo carga. Nunca bloquear el hilo del actor con operaciones costosas — delegarlas a un Future o actor dedicado.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🌐</div>
+      <h4>Transparencia de localización</h4>
+      <p>Un <code>ActorRef</code> funciona igual si el actor está en el mismo proceso, en otro servidor o en un nodo remoto.</p>
+    </div>
+  </div>
+
+  <hr class="divider">
+  <h3>📋 Ejercicio clásico: las Urnas de Votación</h3>
+  <p>Dos actores <code>UrnaActor</code> intentan modificar un <code>Map</code> global <code>votos</code>.</p>
+  <div class="accordion">
+    <div class="acc-item">
+      <button class="acc-btn" onclick="toggleAcc(this)">
+        (i) ¿Cuál es el error? <span class="acc-arrow">▼</span>
+      </button>
+      <div class="acc-body">
+        Acceder y modificar el <code>Map votos</code> directamente viola la ausencia de estado mutable compartido. Ningún actor debería compartir variables con otro — toda comunicación debe ser por mensajes.
+      </div>
+    </div>
+    <div class="acc-item">
+      <button class="acc-btn" onclick="toggleAcc(this)">
+        (ii) ¿Cómo falla en la práctica? <span class="acc-arrow">▼</span>
+      </button>
+      <div class="acc-body">
+        <strong>Race condition:</strong> Urna1 y Urna2 reciben un voto para "A" simultáneamente. Ambas leen <code>votos("A") = 0</code>, ambas suman 1, ambas guardan 1. Resultado: 2 votos registrados como 1, porque una escritura pisó a la otra.
+      </div>
+    </div>
+    <div class="acc-item">
+      <button class="acc-btn" onclick="toggleAcc(this)">
+        (iii) ¿Cuál es la solución correcta? <span class="acc-arrow">▼</span>
+      </button>
+      <div class="acc-body">
+        El <code>Map</code> de votos debe ser <strong>privado</strong> a cada <code>UrnaActor</code>. Al finalizar, cada urna envía su mapa mediante un mensaje a un actor <strong>Coordinador</strong>, que recibe los mapas uno por uno y suma los totales de forma segura.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- TAB 2: FUTURES -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div id="tab-futures" class="tab-panel">
+  <p class="section-label">Computación Asincrónica</p>
+  <h2>Futures</h2>
+  <p class="lead">Un Future es un marcador de posición para un valor que todavía no se calculó. El programa principal sigue ejecutando mientras el cómputo ocurre en otro hilo.</p>
+
+  <h3>¿Qué es exactamente?</h3>
+  <p>Técnicamente: una ubicación en memoria + un proceso separado que calculará el valor y lo depositará ahí. Si el programa intenta leer antes de que esté listo, se <strong>bloquea</strong> hasta que el dato esté disponible.</p>
+
+  <div class="callout info-callout">
+    <span class="icon">🍕</span>
+    <div class="callout-body">
+      <strong>Analogía de la pizza:</strong>
+      Pedís pizza. No te la dan al instante — te dan un ticket (el Future). Podés ir a poner la mesa o mirar TV. Solo te frenás cuando te sentás a comer y la pizza todavía no llegó. El ticket es el Future; la pizza es el valor; sentarte a comer es el intento de leer el resultado.
+    </div>
+  </div>
+
+  <h3>Futures dentro de actores — la trampa más común</h3>
+  <div class="callout warn-callout">
+    <span class="icon">🔥</span>
+    <div class="callout-body">
+      <strong>Race condition garantizada si modificás estado interno dentro de un Future.</strong>
+      El Future corre en un hilo distinto al del actor. Mientras el actor sigue procesando mensajes en su hilo, el Future puede estar modificando las mismas variables en otro — y eso es exactamente lo que el modelo de actores quiere evitar.
+    </div>
+  </div>
+
+  <p>Dos reglas para usar Futures de forma segura en un actor:</p>
+  <ul class="styled-list">
+    <li><strong>Nunca modifiques estado interno del actor dentro de un Future.</strong> Si necesitás actualizar algo, mandá un mensaje al actor con el resultado.</li>
+    <li><strong>Capturá <code>sender()</code> antes de iniciar el Future.</strong> La función <code>sender()</code> es volátil — cambia con cada mensaje nuevo que llega al actor.</li>
+  </ul>
+
+  <div class="code-block"><span class="kw">def</span> receive = {
+  <span class="kw">case</span> Consultar(clave) =>
+    <span class="kw">val</span> origen = sender() <span class="cm">// ← capturar ANTES del Future</span>
+    Future {
+      <span class="kw">val</span> resultado = baseDeDatos.buscar(clave)
+      origen ! Respuesta(resultado) <span class="cm">// ← enviar mensaje, no tocar estado</span>
+    }
+}</div>
+
+  <div class="callout ok-callout">
+    <span class="icon">✅</span>
+    <div class="callout-body">
+      <strong>Regla de oro:</strong> Si el Future necesita comunicar algo al actor, lo hace enviándole un mensaje — no modificando variables directamente.
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- TAB 3: OOP -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div id="tab-oop" class="tab-panel">
+  <p class="section-label">Según John Mitchell</p>
+  <h2>Orientación a Objetos</h2>
+  <p class="lead">Un objeto es un conjunto de operaciones sobre datos ocultos. Toda interacción ocurre mediante mensajes o llamadas a funciones miembro.</p>
+
+  <h3>Los cuatro pilares fundamentales</h3>
+  <div class="cards">
+    <div class="card">
+      <div class="card-icon">🔍</div>
+      <h4>Dynamic Lookup</h4>
+      <p>El código que se ejecuta al enviar un mensaje se determina en <em>runtime</em> según el objeto receptor, no el tipo estático del puntero.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔒</div>
+      <h4>Abstracción</h4>
+      <p>Los detalles de implementación se ocultan. El cliente solo ve la interfaz pública de métodos.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔗</div>
+      <h4>Subtyping</h4>
+      <p>Si A tiene toda la funcionalidad de B, A puede usarse donde se espera B. Es una relación entre <em>interfaces</em>.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">♻️</div>
+      <h4>Inheritance</h4>
+      <p>Reutilizar la definición de una clase para construir otra. Es una relación entre <em>implementaciones</em>.</p>
+    </div>
+  </div>
+
+  <div class="callout tip-callout">
+    <span class="icon">📌</span>
+    <div class="callout-body">
+      <strong>Distinción clave (Mitchell lo remarca mucho):</strong>
+      Subtyping e Inheritance son conceptos independientes. Subtyping = qué ve el cliente (interfaz). Inheritance = cómo está construido (implementación). Un deque puede implementar una pila por herencia, pero una pila NO es subtipo de un deque porque no expone todas sus operaciones.
+    </div>
+  </div>
+
+  <hr class="divider">
+  <h3>Principio de Sustitución de Liskov (LSP)</h3>
+  <p>"Una subclase debe poder ser utilizada en lugar de su clase base <strong>sin alterar el comportamiento esperado</strong> del programa."</p>
+
+  <div class="two-col">
+    <div class="col-box" style="border-color: #a8e8c5;">
+      <h5 style="color: var(--ok);">✓ Cumple LSP</h5>
+      <p style="font-size:0.85rem; color: var(--ink2);">Pato hereda de Ave y también vuela. El sistema que espera que toda Ave vuele funciona perfectamente con un Pato.</p>
+    </div>
+    <div class="col-box" style="border-color: #ffd4b0;">
+      <h5 style="color: var(--warn);">✗ Viola LSP</h5>
+      <p style="font-size:0.85rem; color: var(--ink2);">Pingüino hereda de Ave pero nada en lugar de volar. El código que llama a <code>.volar()</code> se rompe o da resultados inesperados.</p>
+    </div>
+  </div>
+
+  <hr class="divider">
+  <h3>Visibilidad y encapsulamiento</h3>
+  <table class="cmp-table">
+    <thead><tr><th>Nivel</th><th>¿Quién puede acceder?</th><th>Lenguajes</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><span class="badge badge-green">público</span></td>
+        <td>Todos — sin restricciones.</td>
+        <td>C++, Java, Scala…</td>
+      </tr>
+      <tr>
+        <td><span class="badge badge-blue">protegido</span></td>
+        <td>La clase, sus subclases y (en Java) el mismo paquete.</td>
+        <td>Java, C++</td>
+      </tr>
+      <tr>
+        <td><span class="badge badge-orange">privado</span></td>
+        <td>Solo el interior de la clase. En Smalltalk, todas las variables de instancia son privadas por defecto.</td>
+        <td>Todos</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <hr class="divider">
+  <h3>Variables de instancia vs. de clase</h3>
+  <div class="two-col">
+    <div class="col-box">
+      <h5 style="color: var(--accent);">De instancia</h5>
+      <ul>
+        <li>Una copia por objeto.</li>
+        <li>Cada instancia tiene su propio valor.</li>
+        <li>Acceso: <code>this.atributo</code></li>
+      </ul>
+    </div>
+    <div class="col-box">
+      <h5 style="color: var(--pink);">De clase (static)</h5>
+      <ul>
+        <li>Una sola copia compartida.</li>
+        <li>Todas las instancias ven el mismo valor.</li>
+        <li>Acceso: <code>Clase.atributo</code></li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Pasaje de parámetros en Java</h3>
+  <p>Java tiene <strong>un único mecanismo</strong>: siempre por valor.</p>
+  <ul class="styled-list">
+    <li><strong>Tipo primitivo:</strong> se copia el dato. Modificarlo dentro del método no afecta al original.</li>
+    <li><strong>Tipo referencia:</strong> se copia la <em>dirección de memoria</em> del objeto. Reasignar el parámetro no afecta a la variable original, pero modificar los atributos del objeto sí es visible afuera.</li>
+  </ul>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- TAB 4: LENGUAJES -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div id="tab-lenguajes" class="tab-panel">
+  <p class="section-label">Comparativa</p>
+  <h2>Comportamiento por Lenguaje</h2>
+  <p class="lead">Cada lenguaje hace elecciones distintas sobre cuándo decide qué código ejecutar. Esa decisión cambia todo.</p>
+
+  <h3>Tabla comparativa</h3>
+  <table class="cmp-table">
+    <thead><tr><th>Lenguaje</th><th>Ligadura por defecto</th><th>Virtuales</th><th>Despacho</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Smalltalk</strong></td>
+        <td><span class="badge badge-green">dinámica siempre</span></td>
+        <td>Todo es virtual</td>
+        <td>Búsqueda en diccionario de métodos</td>
+      </tr>
+      <tr>
+        <td><strong>C++</strong></td>
+        <td><span class="badge badge-orange">estática por defecto</span></td>
+        <td>Solo con <code>virtual</code></td>
+        <td>vtable — puntero oculto vptr</td>
+      </tr>
+      <tr>
+        <td><strong>Java</strong></td>
+        <td><span class="badge badge-green">dinámica por defecto</span></td>
+        <td>Todo salvo <code>static</code> / <code>final</code></td>
+        <td>vtable</td>
+      </tr>
+      <tr>
+        <td><strong>Ruby</strong></td>
+        <td><span class="badge badge-green">dinámica siempre</span></td>
+        <td>Todo redefinible</td>
+        <td>Method lookup en runtime</td>
+      </tr>
+      <tr>
+        <td><strong>Scala</strong></td>
+        <td><span class="badge badge-green">dinámica por defecto</span></td>
+        <td>Todo salvo <code>final</code></td>
+        <td>vtable (JVM)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Vtables en C++ — ¿cómo funciona exactamente?</h3>
+  <p>Cada objeto con métodos virtuales tiene un puntero oculto (<code>vptr</code>) que apunta a una tabla: la <code>vtable</code>.</p>
+  <ul class="styled-list">
+    <li>La vtable contiene las direcciones de memoria de los métodos reales de esa clase.</li>
+    <li>El compilador sabe en qué posición de la tabla está cada método — en runtime solo salta a esa posición.</li>
+    <li>Mucho más eficiente que buscar por nombre en un diccionario (como hace Smalltalk).</li>
+  </ul>
+
+  <div class="callout info-callout">
+    <span class="icon">🔧</span>
+    <div class="callout-body">
+      <strong>Name clashes en C++:</strong>
+      Con herencia múltiple, dos clases base pueden tener un método con el mismo nombre. El compilador no sabe cuál elegir — hay que resolverlo manualmente: <code>c.A::mostrar()</code> o <code>c.B::mostrar()</code>.
+    </div>
+  </div>
+
+  <hr class="divider">
+  <h3>self y this — ¿qué diferencia hay?</h3>
+  <p>Ambos representan el objeto que recibe el mensaje actual.</p>
+  <div class="two-col">
+    <div class="col-box">
+      <h5 style="color: var(--accent);">self (Smalltalk / Ruby)</h5>
+      <ul>
+        <li>Referencia al receptor actual.</li>
+        <li>Permite mandarse mensajes a uno mismo.</li>
+        <li>La búsqueda de métodos arranca desde la clase del receptor original.</li>
+      </ul>
+    </div>
+    <div class="col-box">
+      <h5 style="color: var(--teal);">this (C++ / Java)</h5>
+      <ul>
+        <li>Funciona igual conceptualmente.</li>
+        <li>En C++: el compilador lo pasa como primer argumento invisible a la función.</li>
+        <li>Permite acceder a los datos del objeto desde dentro del método.</li>
+      </ul>
+    </div>
+  </div>
+
+  <hr class="divider">
+  <h3>Métodos final en Java y virtuales puros en C++</h3>
+  <div class="accordion">
+    <div class="acc-item">
+      <button class="acc-btn" onclick="toggleAcc(this)">
+        Java — <code>final</code> <span class="acc-arrow">▼</span>
+      </button>
+      <div class="acc-body">
+        Todos los métodos de instancia en Java son virtuales por defecto. <code>final</code> prohíbe que una subclase lo sobreescriba — el compilador rechaza cualquier intento de <code>@Override</code>. Si se aplica a una clase, impide que sea extendida.
+      </div>
+    </div>
+    <div class="acc-item">
+      <button class="acc-btn" onclick="toggleAcc(this)">
+        C++ — método virtual puro <span class="acc-arrow">▼</span>
+      </button>
+      <div class="acc-body">
+        Declarar <code>virtual void metodo() = 0;</code> hace al método virtual puro, convirtiendo la clase en <strong>abstracta</strong> — no puede instanciarse. Las subclases están obligadas a proveer una implementación.
+      </div>
+    </div>
+    <div class="acc-item">
+      <button class="acc-btn" onclick="toggleAcc(this)">
+        C++ — <code>override</code> <span class="acc-arrow">▼</span>
+      </button>
+      <div class="acc-body">
+        La palabra clave <code>override</code> le indica al compilador que el método tiene la intención de sobreescribir uno de la clase base. Si la firma no coincide exactamente, el compilador lanza error — protege contra bugs de firma difíciles de detectar.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- TAB 5: MEMORIA -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div id="tab-memoria" class="tab-panel">
+  <p class="section-label">Gestión de Memoria</p>
+  <h2>Stack, Heap y Garbage Collection</h2>
+  <p class="lead">Dónde vive un objeto en memoria importa tanto como qué hace. Entender Stack vs. Heap es fundamental para razonar sobre eficiencia.</p>
+
+  <div class="two-col">
+    <div class="col-box" style="border-color: #c5aff5;">
+      <h5 style="color: var(--accent);">📚 Stack (Pila)</h5>
+      <ul>
+        <li>Variables locales y registros de activación.</li>
+        <li>Gestión automática — disciplina LIFO.</li>
+        <li>Se libera al salir del bloque.</li>
+        <li>Muy rápida, tamaño limitado.</li>
+      </ul>
+    </div>
+    <div class="col-box" style="border-color: #ffd4b0;">
+      <h5 style="color: var(--warn);">🗂️ Heap (Montículo)</h5>
+      <ul>
+        <li>Objetos que deben sobrevivir al bloque que los creó.</li>
+        <li>Gestión manual (C++) o automática con GC.</li>
+        <li>Más flexible, mayor capacidad.</li>
+        <li>Acceso más lento que la pila.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Garbage Collection</h3>
+  <p>Rutina que se ejecuta en background para liberar memoria del heap que ya no es alcanzable por el programa.</p>
+  <div class="callout info-callout">
+    <span class="icon">📊</span>
+    <div class="callout-body">
+      <strong>¿Por qué impacta más en OOP?</strong>
+      En lenguajes orientados a objetos los objetos se crean en el heap con mucha frecuencia. Eso genera más trabajo para el recolector que en lenguajes procedurales tradicionales, donde la mayor parte de los datos vive en la pila.
+    </div>
+  </div>
+
+  <h3>C++ vs. Java / Smalltalk</h3>
+  <table class="cmp-table">
+    <thead><tr><th>Aspecto</th><th>C++</th><th>Java / Smalltalk</th></tr></thead>
+    <tbody>
+      <tr><td>Objetos en pila</td><td>✓ Posible</td><td>✗ Todo en el heap</td></tr>
+      <tr><td>Objetos en heap</td><td>Con <code>new</code></td><td>Automático</td></tr>
+      <tr><td>Liberación</td><td>Manual — <code>delete</code></td><td>Automática — GC</td></tr>
+      <tr><td>Riesgo</td><td>Memory leaks, dangling pointers</td><td>Overhead del GC</td></tr>
+    </tbody>
+  </table>
+
+  <hr class="divider">
+  <h3>L-value y R-value</h3>
+  <ul class="styled-list">
+    <li><strong>L-value:</strong> la ubicación de memoria (la dirección). Aparece a la izquierda del <code>=</code>.</li>
+    <li><strong>R-value:</strong> el contenido almacenado en esa dirección. Aparece a la derecha del <code>=</code>.</li>
+  </ul>
+
+  <h3>Aliasing</h3>
+  <p>Cuando dos o más nombres (variables o punteros) apuntan a la misma dirección de memoria. El problema: si uno modifica el contenido, el otro lo ve cambiado sin esperarlo — una fuente clásica de bugs difíciles de detectar.</p>
+  <div class="callout warn-callout">
+    <span class="icon">⚠️</span>
+    <div class="callout-body">
+      <strong>Aliasing en el contexto de actores:</strong>
+      Si enviás un objeto mutable como mensaje y el emisor guarda una referencia al mismo objeto, tenés aliasing. Por eso los mensajes deben ser inmutables — elimina esta clase de bugs por diseño.
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- TAB 6: GLOSARIO -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div id="tab-glosario" class="tab-panel">
+  <p class="section-label">Referencia rápida</p>
+  <h2>Glosario Técnico</h2>
+  <p class="lead">Los términos que sí o sí van a aparecer. Con la definición justa — ni más, ni menos.</p>
+
+  <div class="gloss">
+    <div class="gloss-row"><span class="gloss-term">Actor</span><span class="gloss-def">Unidad fundamental de cómputo. Objeto reactivo que solo actúa en respuesta a mensajes.</span></div>
+    <div class="gloss-row"><span class="gloss-term">mailbox</span><span class="gloss-def">Buzón del actor. Cola donde se acumulan los mensajes entrantes hasta ser procesados.</span></div>
+    <div class="gloss-row"><span class="gloss-term">tell (!)</span><span class="gloss-def">Operador de envío asincrónico de mensajes. El emisor no se bloquea.</span></div>
+    <div class="gloss-row"><span class="gloss-term">sender()</span><span class="gloss-def">Función volátil en Akka que retorna el emisor del mensaje actual. Cambia con cada mensaje.</span></div>
+    <div class="gloss-row"><span class="gloss-term">become</span><span class="gloss-def">context.become(f) — reemplaza la función de manejo de mensajes en runtime. Permite máquinas de estado.</span></div>
+    <div class="gloss-row"><span class="gloss-term">ActorRef</span><span class="gloss-def">Referencia opaca a un actor. Funciona igual sin importar dónde esté el actor (local o remoto).</span></div>
+    <div class="gloss-row"><span class="gloss-term">Future</span><span class="gloss-def">Valor que estará disponible eventualmente. El programa sigue ejecutando mientras se calcula.</span></div>
+    <div class="gloss-row"><span class="gloss-term">Race condition</span><span class="gloss-def">Comportamiento cuyo resultado depende del orden impredecible de ejecución de hilos.</span></div>
+    <div class="gloss-row"><span class="gloss-term">Declaratividad</span><span class="gloss-def">Un actor es declarativo si su respuesta solo depende del mensaje recibido y su estado encapsulado, sin efectos laterales externos.</span></div>
+    <div class="gloss-row"><span class="gloss-term">Dynamic Lookup</span><span class="gloss-def">El método a ejecutar se determina en runtime según el tipo dinámico del objeto, no el tipo estático del puntero.</span></div>
+    <div class="gloss-row"><span class="gloss-term">Subtyping</span><span class="gloss-def">Relación entre interfaces. A es subtipo de B si tiene toda la funcionalidad de B. A puede usarse donde se espera B.</span></div>
+    <div class="gloss-row"><span class="gloss-term">Inheritance</span><span class="gloss-def">Relación entre implementaciones. Reutilizar la definición de una clase para construir otra.</span></div>
+    <div class="gloss-row"><span class="gloss-term">LSP</span><span class="gloss-def">Liskov Substitution Principle. Una subclase reemplaza a la madre sin romper el comportamiento esperado.</span></div>
+    <div class="gloss-row"><span class="gloss-term">vtable</span><span class="gloss-def">Tabla de punteros a métodos virtuales en C++. Permite el dispatch dinámico eficiente.</span></div>
+    <div class="gloss-row"><span class="gloss-term">vptr</span><span class="gloss-def">Puntero oculto en cada objeto C++ que apunta a su vtable.</span></div>
+    <div class="gloss-row"><span class="gloss-term">self / this</span><span class="gloss-def">Referencia al objeto receptor del mensaje actual. self en Smalltalk/Ruby, this en C++/Java.</span></div>
+    <div class="gloss-row"><span class="gloss-term">super</span><span class="gloss-def">Llama a la implementación del método en la clase madre. Extiende en lugar de reemplazar.</span></div>
+    <div class="gloss-row"><span class="gloss-term">Name clash</span><span class="gloss-def">Ambigüedad en herencia múltiple C++ cuando dos clases base tienen el mismo nombre de método. Se resuelve con A::metodo().</span></div>
+    <div class="gloss-row"><span class="gloss-term">override</span><span class="gloss-def">Palabra clave que garantiza que el programador sobreescribe un método de la base, no lo oculta accidentalmente.</span></div>
+    <div class="gloss-row"><span class="gloss-term">val / var</span><span class="gloss-def">Scala: val = ligadura inmutable. var = mutable.</span></div>
+    <div class="gloss-row"><span class="gloss-term">L-value</span><span class="gloss-def">Ubicación de memoria (dirección). Va a la izquierda del =</span></div>
+    <div class="gloss-row"><span class="gloss-term">R-value</span><span class="gloss-def">Contenido almacenado en esa dirección. Va a la derecha del =</span></div>
+    <div class="gloss-row"><span class="gloss-term">Aliasing</span><span class="gloss-def">Dos o más nombres apuntando a la misma dirección de memoria.</span></div>
+    <div class="gloss-row"><span class="gloss-term">GC</span><span class="gloss-def">Garbage Collector. Libera automáticamente memoria del heap que ya no es alcanzable.</span></div>
+    <div class="gloss-row"><span class="gloss-term">OneForOne</span><span class="gloss-def">Estrategia de supervisión Akka: aplica la directiva solo al actor que falló.</span></div>
+    <div class="gloss-row"><span class="gloss-term">AllForOne</span><span class="gloss-def">Estrategia de supervisión Akka: aplica la directiva a todos los hijos si uno falla.</span></div>
+    <div class="gloss-row"><span class="gloss-term">acquaintances</span><span class="gloss-def">Los parámetros que definen el comportamiento actual de un actor y sus referencias a otros actores conocidos.</span></div>
+    <div class="gloss-row"><span class="gloss-term">forwarder</span><span class="gloss-def">Actor invisible que simplemente reenvía todos los mensajes que recibe a otro actor.</span></div>
+  </div>
+</div>
+
+</div><!-- /content -->
+
+<div class="study-footer">
+  <p>Resumen armado para el parcial · POO &amp; Programación Reactiva · 2025</p>
+</div>
+
+<script>
+function showTab(name, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  btn.classList.add('active');
+  window.scrollTo({ top: document.querySelector('.nav-wrap').offsetTop - 10, behavior: 'smooth' });
+}
+function toggleAcc(btn) {
+  const body = btn.nextElementSibling;
+  const isOpen = btn.classList.contains('open');
+  btn.classList.toggle('open', !isOpen);
+  body.classList.toggle('open', !isOpen);
+}
+</script>
+</body>
+</html>
