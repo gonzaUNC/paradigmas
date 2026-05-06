@@ -340,6 +340,72 @@
   .col-box ul li { font-size: 0.84rem; color: var(--ink2); padding: 3px 0; }
   .col-box ul li::before { content: '• '; color: var(--accent); }
 
+  /* PARCIAL MODELO */
+  .ej-header {
+    display: flex; align-items: center; gap: 0.75rem;
+    margin: 2.5rem 0 0.75rem;
+  }
+  .ej-num {
+    background: var(--accent); color: white;
+    font-family: 'DM Mono', monospace; font-size: 0.72rem; font-weight: 500;
+    padding: 3px 10px; border-radius: 100px; white-space: nowrap;
+  }
+  .ej-title {
+    font-family: 'Fraunces', serif; font-size: 1.1rem;
+    font-weight: 600; color: var(--ink);
+  }
+  .ej-box {
+    border: 1px solid var(--line); border-radius: 12px;
+    overflow: hidden; margin-bottom: 0.5rem;
+  }
+  /* V/F quiz table */
+  .vf-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  .vf-table thead th {
+    background: var(--ink); color: white; padding: 0.55rem 0.9rem;
+    text-align: left; font-weight: 500; font-size: 0.76rem; letter-spacing: 0.04em;
+  }
+  .vf-table thead th:first-child { border-radius: 0; width: 28px; text-align: center; }
+  .vf-table tbody tr { border-bottom: 1px solid var(--line); }
+  .vf-table tbody tr:last-child { border-bottom: none; }
+  .vf-table tbody tr:nth-child(even) td { background: var(--surface2); }
+  .vf-table td { padding: 0.55rem 0.9rem; vertical-align: top; color: var(--ink2); line-height: 1.55; }
+  .vf-table td:first-child { text-align: center; font-weight: 700; font-size: 0.78rem; color: var(--muted); }
+  .vf-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-family: 'DM Mono', monospace; font-size: 0.75rem; font-weight: 700;
+    padding: 2px 9px; border-radius: 100px; white-space: nowrap;
+  }
+  .vf-v { background: #d1fae5; color: #065f46; }
+  .vf-f { background: #ffe4e6; color: #9f1239; }
+  /* reveal answer */
+  .reveal-btn {
+    background: none; border: 1px dashed var(--line); border-radius: 8px;
+    color: var(--muted); font-family: 'DM Sans', sans-serif; font-size: 0.78rem;
+    padding: 4px 12px; cursor: pointer; margin-top: 4px; transition: all 0.15s;
+  }
+  .reveal-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .reveal-answer {
+    display: none; margin-top: 6px; padding: 8px 12px;
+    background: var(--surface3); border-radius: 8px;
+    font-size: 0.83rem; color: var(--ink2); line-height: 1.6;
+    border-left: 3px solid var(--accent);
+  }
+  .reveal-answer.open { display: block; }
+  /* open-answer box */
+  .open-q {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: 10px; padding: 1rem 1.15rem; margin-bottom: 0.75rem;
+  }
+  .open-q .q-text {
+    font-size: 0.9rem; color: var(--ink); font-weight: 500;
+    margin-bottom: 0.6rem; line-height: 1.6;
+  }
+  .open-q .q-label {
+    font-family: 'DM Mono', monospace; font-size: 0.68rem;
+    color: var(--accent); letter-spacing: 0.1em; text-transform: uppercase;
+    margin-bottom: 0.3rem;
+  }
+
   /* FOOTER */
   .study-footer {
     text-align: center;
@@ -375,6 +441,7 @@
     <button class="tab-btn" onclick="showTab('lenguajes', this)"><span class="num">4</span> Lenguajes</button>
     <button class="tab-btn" onclick="showTab('memoria', this)"><span class="num">5</span> Memoria</button>
     <button class="tab-btn" onclick="showTab('glosario', this)"><span class="num">6</span> Glosario</button>
+    <button class="tab-btn" onclick="showTab('parcial', this)"><span class="num">★</span> Parcial Modelo</button>
   </div>
 </div>
 
@@ -883,6 +950,602 @@
   </div>
 </div>
 
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- TAB 7: PARCIAL MODELO -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div id="tab-parcial" class="tab-panel">
+  <p class="section-label">Ejercicios tipo · Parcial</p>
+  <h2>Parcial Modelo</h2>
+  <p class="lead">Los ejercicios reales del parcial con sus respuestas. Primero intentá responder, después destapá. Las preguntas de V/F tienen la respuesta y la justificación completa.</p>
+
+  <!-- ─── EJ 1: AKKA VF ──────────────────────────────────── -->
+  <div class="ej-header">
+    <span class="ej-num">Ejercicio 1</span>
+    <span class="ej-title">Programación reactiva con Akka — Verdadero / Falso</span>
+  </div>
+  <p style="font-size:0.88rem; color:var(--ink2); margin-bottom:1rem;">El código modela un sistema con <code>ProcesadorActor</code>, <code>NotificadorActor</code>, workers con resizer y supervisión <code>OneForOneStrategy</code>.</p>
+
+  <div class="ej-box">
+    <table class="vf-table">
+      <thead><tr><th>#</th><th>Afirmación</th><th style="min-width:70px">V/F</th><th>Justificación</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td>Dos actores distintos pueden modificar el estado interno del otro directamente si comparten la misma referencia en memoria.</td>
+          <td><span class="vf-badge vf-f">F</span></td>
+          <td>En el modelo de actores el estado es completamente privado. No existe mecanismo para acceder directamente al estado interno de otro actor — toda interacción debe ser por mensajes.</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td><code>OneForOneStrategy</code> implica que si un worker falla, todos los workers del pool son reiniciados simultáneamente.</td>
+          <td><span class="vf-badge vf-f">F</span></td>
+          <td><strong>OneForOne</strong> aplica la directiva solo al actor que falló. Si se quisieran reiniciar todos ante el fallo de uno, se usaría <code>AllForOneStrategy</code>.</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td>Cuando un worker es reiniciado con <code>Restart</code>, el mensaje que causó la excepción es automáticamente reenviado por Akka al worker reiniciado.</td>
+          <td><span class="vf-badge vf-f">F</span></td>
+          <td><code>Restart</code> reinicia el actor (recrea su instancia) pero <strong>no reencola ni reenvía</strong> el mensaje que causó el fallo. Ese mensaje se pierde. Para reintentarlo habría que implementar lógica explícita.</td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td><code>DefaultResizer</code> garantiza que el sistema siempre tendrá exactamente 8 workers activos cuando la carga sea alta.</td>
+          <td><span class="vf-badge vf-f">F</span></td>
+          <td><code>DefaultResizer</code> establece un <em>upperBound</em> = 8 como máximo, no como valor fijo. El número real de workers varía dinámicamente según la carga, entre <em>lowerBound</em> y <em>upperBound</em>.</td>
+        </tr>
+        <tr>
+          <td>5</td>
+          <td>Mover una variable compartida al interior de un actor como atributo de instancia es condición <em>suficiente</em> para eliminar toda condición de carrera sobre esa variable.</td>
+          <td><span class="vf-badge vf-f">F</span></td>
+          <td>Es condición necesaria pero no suficiente. Si ese estado interno se modifica desde un <code>Future</code> (que corre en otro hilo), se introduce una race condition igualmente. El aislamiento solo es efectivo si solo el hilo del actor accede al estado.</td>
+        </tr>
+        <tr>
+          <td>6</td>
+          <td>El operador <code>!</code> (tell) en Akka es sincrónico: el emisor espera a que el receptor encole el mensaje antes de continuar.</td>
+          <td><span class="vf-badge vf-f">F</span></td>
+          <td><code>!</code> es completamente <strong>asincrónico y no bloqueante</strong>. Encola el mensaje en la mailbox del receptor y retorna inmediatamente. El emisor no sabe ni cuándo ni si el mensaje fue procesado.</td>
+        </tr>
+        <tr>
+          <td>7</td>
+          <td>La transparencia de localización implica que el código <code>notif ! Alerta(...)</code> sería idéntico si <code>notif</code> fuera un actor remoto en otro servidor.</td>
+          <td><span class="vf-badge vf-v">V</span></td>
+          <td>Eso es exactamente lo que garantiza la transparencia de localización. Un <code>ActorRef</code> abstrae la ubicación física del actor — el código de envío de mensajes es idéntico sin importar si el actor está en el mismo proceso, otro proceso o un nodo remoto.</td>
+        </tr>
+        <tr>
+          <td>8</td>
+          <td>Si se elimina la estrategia de supervisión de la línea R1, el sistema pierde toda capacidad de robustez ante fallos de los workers.</td>
+          <td><span class="vf-badge vf-f">F</span></td>
+          <td>Akka tiene una estrategia de supervisión <strong>por defecto</strong> que aplica cuando no se define una explícita. Por defecto, ante excepciones no fatales reinicia el actor hijo. El sistema no queda sin supervisión — solo pierde el comportamiento personalizado.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ─── EJ 2: URNAS ──────────────────────────────────────── -->
+  <div class="ej-header">
+    <span class="ej-num">Ejercicio 2</span>
+    <span class="ej-title">Pasaje de mensajes — Urnas de votación</span>
+  </div>
+  <p style="font-size:0.88rem; color:var(--ink2); margin-bottom:1rem;">El sistema modela un registro de votos. Dos <code>UrnaActor</code> modifican un <code>Map</code> global <code>votos</code> (líneas A y B).</p>
+
+  <div class="open-q">
+    <p class="q-label">i) ¿Cuál es el error de las líneas A y B?</p>
+    <p class="q-text"><code>var votos</code> es declarado como variable global (fuera de cualquier actor) y luego modificado directamente en la línea B desde dentro de <code>UrnaActor</code>.</p>
+    <button class="reveal-btn" onclick="toggleReveal(this)">Ver respuesta completa ▾</button>
+    <div class="reveal-answer">
+      <strong>Error:</strong> <code>votos</code> es <strong>estado mutable compartido</strong>. Está definido fuera de los actores y dos actores distintos lo leen y modifican directamente sin pasar mensajes.<br><br>
+      <strong>Principio violado:</strong> el <em>procesamiento secuencial con estado encapsulado</em>. En el modelo de actores, el estado debe ser privado al actor — ningún otro actor ni código externo puede acceder directamente a él. Toda interacción debe ser por mensajes inmutables. La línea A lo declara global, la línea B lo muta directamente desde el actor — ambas rompen el encapsulamiento.
+    </div>
+  </div>
+
+  <div class="open-q">
+    <p class="q-label">ii) Escenario concreto de falla</p>
+    <p class="q-text">¿Qué valor podría quedar en <code>votos("A")</code> si urna1 y urna2 procesan un voto para "A" simultáneamente?</p>
+    <button class="reveal-btn" onclick="toggleReveal(this)">Ver respuesta completa ▾</button>
+    <div class="reveal-answer">
+      <strong>Race condition:</strong><br>
+      1. urna1 lee <code>votos("A") = 0</code><br>
+      2. urna2 lee <code>votos("A") = 0</code> (antes de que urna1 escriba)<br>
+      3. urna1 escribe <code>votos("A") = 1</code><br>
+      4. urna2 escribe <code>votos("A") = 1</code> — pisa el valor de urna1<br><br>
+      <strong>Resultado:</strong> <code>votos("A") = 1</code> cuando debería ser <code>2</code>. Se perdió un voto. El sistema es no determinístico porque el resultado depende del orden de planificación de los hilos del SO.
+    </div>
+  </div>
+
+  <div class="open-q">
+    <p class="q-label">iii) Corrección mínima</p>
+    <p class="q-text">¿Cómo reescribir <code>UrnaActor</code> para que el estado sea privado y el comportamiento sea determinístico?</p>
+    <button class="reveal-btn" onclick="toggleReveal(this)">Ver respuesta completa ▾</button>
+    <div class="reveal-answer">
+      <strong>Paso 1 — encapsular:</strong> mover <code>votos</code> al interior de cada <code>UrnaActor</code> como atributo de instancia privado:<br><br>
+      <code style="display:block; background:var(--code-bg); color:var(--code-fg); padding:8px 12px; border-radius:6px; margin:8px 0; font-size:0.8rem;">
+class UrnaActor extends Actor {<br>
+&nbsp;&nbsp;var votosLocales: Map[String, Int] = Map.empty.withDefaultValue(0)<br>
+&nbsp;&nbsp;def receive = {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;case Votar(c) =&gt; votosLocales = votosLocales.updated(c, votosLocales(c) + 1)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;case ObtenerResultados =&gt; sender() ! votosLocales<br>
+&nbsp;&nbsp;}<br>
+}
+      </code>
+      <strong>Paso 2 — consolidar:</strong> crear un actor <strong>Coordinador</strong> que reciba el mapa de cada urna mediante mensajes y los sume de forma segura, uno por uno, sin concurrencia. Cada urna le envía su mapa al coordinador al recibir una señal de cierre. El coordinador acumula los resultados y emite el total final.
+    </div>
+  </div>
+
+  <div class="ej-box" style="margin-top:1rem;">
+    <table class="vf-table">
+      <thead><tr><th>#</th><th>Afirmación</th><th style="min-width:70px">V/F</th><th>Justificación</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td>El procesamiento secuencial de mensajes dentro de un actor garantiza que no existe condición de carrera sobre su estado, incluso si ese estado es una variable global accesible desde otros actores.</td>
+          <td><span class="vf-badge vf-f">F</span></td>
+          <td>El procesamiento secuencial protege el estado solo si ese estado es <strong>privado</strong> al actor. Si la variable es global y otro actor (o hilo) puede accederla directamente, el procesamiento secuencial interno no ayuda en absoluto.</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td>Un actor cuyo comportamiento depende solo del mensaje recibido y de su estado encapsulado puede considerarse declarativo.</td>
+          <td><span class="vf-badge vf-v">V</span></td>
+          <td>Esa es exactamente la definición de declaratividad en el modelo de actores: el resultado depende solo del mensaje y del estado interno encapsulado, sin efectos laterales externos ni dependencias ocultas sobre estado compartido.</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td>El código dado es incorrecto incluso si solo hay una instancia de <code>UrnaActor</code>, porque la variable <code>votos</code> es mutable.</td>
+          <td><span class="vf-badge vf-f">F</span></td>
+          <td>Con una sola instancia no hay race condition — no hay dos hilos compitiendo por la variable. El código sería funcionalmente correcto aunque mal diseñado (viola encapsulamiento). El problema real aparece con múltiples instancias.</td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td>Usar <code>synchronized</code> sobre la variable <code>votos</code> eliminaría la condición de carrera y haría que el código respete el modelo de actores.</td>
+          <td><span class="vf-badge vf-f">F</span></td>
+          <td><code>synchronized</code> podría eliminar la race condition técnicamente, pero <strong>no hace que el código respete el modelo de actores</strong>. El estado mutable compartido sigue existiendo; solo se serializa el acceso. El encapsulamiento sigue roto y la declaratividad, perdida.</td>
+        </tr>
+        <tr>
+          <td>5</td>
+          <td>Mover <code>votos</code> al interior de <code>UrnaActor</code> como atributo de instancia es condición suficiente para eliminar la condición de carrera cuando hay dos instancias.</td>
+          <td><span class="vf-badge vf-v">V</span></td>
+          <td>Con dos instancias cada una tiene su <em>propia copia</em> del mapa. No hay variable compartida entre ellas. Siempre que no se acceda al mapa desde Futures u otros hilos, el procesamiento secuencial garantiza la ausencia de race conditions.</td>
+        </tr>
+        <tr>
+          <td>6</td>
+          <td>La declaratividad de un actor se pierde únicamente si accede a estado mutable externo; acceder a una constante de solo lectura no afecta la declaratividad.</td>
+          <td><span class="vf-badge vf-v">V</span></td>
+          <td>Una constante inmutable de configuración no genera efectos laterales ni dependencias ocultas sobre estado compartido mutable — no rompe la declaratividad. Solo el acceso a estado <em>mutable</em> externo la compromete.</td>
+        </tr>
+        <tr>
+          <td>7</td>
+          <td>Si el SO planifica los hilos de forma totalmente secuencial (un hilo a la vez), la condición de carrera desaparece y el resultado siempre es correcto.</td>
+          <td><span class="vf-badge vf-f">F</span></td>
+          <td>La condición de carrera en este código es sobre el <em>valor leído antes de escribir</em>, no solo sobre la escritura simultánea. Incluso con ejecución secuencial, si el orden de planificación varía entre ejecuciones el resultado puede cambiar. El bug es de diseño, no de scheduling.</td>
+        </tr>
+        <tr>
+          <td>8</td>
+          <td>La línea C (<code>sender() ! votos</code>) es correcta si <code>votos</code> es un <code>Map</code> inmutable de Scala, pero si fuera una colección mutable de Java podría romper el encapsulamiento del receptor.</td>
+          <td><span class="vf-badge vf-v">V</span></td>
+          <td>Un <code>Map</code> inmutable de Scala enviado como mensaje es seguro — nadie puede modificarlo. Una colección mutable de Java enviada como mensaje crea aliasing: el emisor y el receptor comparten la misma referencia, y si alguno la modifica, el otro observa el cambio — violando el encapsulamiento.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ─── EJ 3: CACHE ACTOR ─────────────────────────────────── -->
+  <div class="ej-header">
+    <span class="ej-num">Ejercicio 3</span>
+    <span class="ej-title">Reactividad, Futures y ausencia de sección crítica</span>
+  </div>
+  <p style="font-size:0.88rem; color:var(--ink2); margin-bottom:1rem;"><code>CacheActor</code> responde consultas de BD con un <code>Future</code> interno. Hay errores en las líneas F3 y SC1.</p>
+
+  <div class="open-q">
+    <p class="q-label">i) Línea E1 — ¿cache mutable.Map dentro del actor viola el modelo?</p>
+    <button class="reveal-btn" onclick="toggleReveal(this)">Ver respuesta ▾</button>
+    <div class="reveal-answer">
+      <strong>No viola el modelo</strong> por sí solo. Un actor puede tener estado interno mutable — de hecho es lo habitual. La diferencia con el Ejercicio 2 es que aquí el mapa <em>es privado al actor</em> y solo el actor debería accederlo en su propio hilo. El problema surge en la línea F3, donde se lo modifica desde un Future (hilo distinto).
+    </div>
+  </div>
+
+  <div class="open-q">
+    <p class="q-label">ii) Línea F2 — ¿Por qué usar Future en lugar de Thread.sleep directo en receive?</p>
+    <button class="reveal-btn" onclick="toggleReveal(this)">Ver respuesta ▾</button>
+    <div class="reveal-answer">
+      Si <code>Thread.sleep(500)</code> estuviera directamente en <code>receive</code>, el actor <strong>bloquearía su hilo del dispatcher</strong> durante 500ms. En ese tiempo, ningún otro mensaje puede ser procesado por ese hilo — se reduce la concurrencia global y la reactividad del sistema.<br><br>
+      Delegando a un <code>Future</code>, <code>receive</code> retorna inmediatamente y el actor queda libre para procesar nuevos mensajes. La propiedad preservada es la <strong>reactividad (responsiveness)</strong>: el sistema responde a tiempo incluso bajo carga.
+    </div>
+  </div>
+
+  <div class="open-q">
+    <p class="q-label">iii) Línea F3 — ¿Por qué cache(clave) = valor dentro del Future es una race condition?</p>
+    <button class="reveal-btn" onclick="toggleReveal(this)">Ver respuesta ▾</button>
+    <div class="reveal-answer">
+      El <code>Future</code> se ejecuta en un hilo distinto al del actor. Mientras el Future corre, el actor puede estar procesando otro mensaje (ej. <code>LimpiarCache</code>) que también toca <code>cache</code>. Dos hilos modifican el mismo <code>mutable.Map</code> concurrentemente → race condition.<br><br>
+      <strong>Corrección:</strong> en lugar de modificar <code>cache</code> directamente desde el Future, el Future debe enviarle un mensaje al propio actor con el resultado. El actor lo procesa secuencialmente en su hilo:<br><br>
+      <code style="display:block; background:var(--code-bg); color:var(--code-fg); padding:8px 12px; border-radius:6px; font-size:0.8rem;">
+// dentro del Future:<br>
+val valor = s"dato_$clave"<br>
+self ! GuardarEnCache(clave, valor)  // mensaje al propio actor<br>
+origen ! Resultado(clave, valor)<br><br>
+// nuevo case en receive:<br>
+case GuardarEnCache(k, v) =&gt; cache(k) = v  // seguro, en el hilo del actor
+      </code>
+    </div>
+  </div>
+
+  <div class="open-q">
+    <p class="q-label">iv) Línea SC1 — ¿Por qué synchronized es un error conceptual aquí?</p>
+    <button class="reveal-btn" onclick="toggleReveal(this)">Ver respuesta ▾</button>
+    <div class="reveal-answer">
+      <strong>Es innecesario:</strong> en el modelo de actores, <code>receive</code> procesa un mensaje a la vez. No hay concurrencia interna dentro del actor que requiera sincronización. <code>LimpiarCache</code> será procesado cuando le llegue su turno, sin interferencia.<br><br>
+      <strong>Es peligroso:</strong> <code>synchronized</code> <em>bloquea el hilo del dispatcher</em> mientras espera el lock. Esto puede generar deadlocks (si otro actor espera respuesta de este mientras este espera el lock) y elimina los beneficios de la asincronía.
+    </div>
+  </div>
+
+  <div class="open-q">
+    <p class="q-label">v) Línea R2 — ¿Por qué capturar sender() antes del Future?</p>
+    <button class="reveal-btn" onclick="toggleReveal(this)">Ver respuesta ▾</button>
+    <div class="reveal-answer">
+      <code>sender()</code> es una función <strong>volátil</strong> — devuelve el emisor del mensaje que el actor está procesando <em>en este momento</em>. Cuando el Future termina (500ms después), el actor puede haber procesado otros mensajes, y <code>sender()</code> ya apunta a otro emisor.<br><br>
+      Capturando <code>val origen = sender()</code> antes de iniciar el Future, se guarda la referencia correcta en una variable estable que el Future puede usar de forma segura.
+    </div>
+  </div>
+
+  <div class="ej-box" style="margin-top:1rem;">
+    <table class="vf-table">
+      <thead><tr><th>#</th><th>Afirmación</th><th style="min-width:70px">V/F</th><th>Justificación</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td>La ausencia de sección crítica implica que nunca es necesario usar <code>synchronized</code> bajo ninguna circunstancia.</td>
+          <td><span class="vf-badge vf-f">F</span></td>
+          <td>La ausencia de sección crítica aplica al <em>interior del actor</em> (en <code>receive</code>), porque hay procesamiento secuencial. Si hay código fuera del actor (ej. código legacy compartido, código de inicialización) que se ejecuta en múltiples hilos, <code>synchronized</code> puede seguir siendo necesario.</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td>Un actor que realiza una llamada bloqueante dentro de <code>receive</code> puede reducir la reactividad del sistema incluso si no comparte estado con ningún otro.</td>
+          <td><span class="vf-badge vf-v">V</span></td>
+          <td>Correcto. Al bloquear el hilo del dispatcher, ese hilo no puede atender mensajes de <em>otros actores</em> que comparten el mismo dispatcher. La reactividad del sistema se ve afectada independientemente del encapsulamiento de estado.</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td>El operador <code>!</code> garantiza que el mensaje llegará al receptor en el mismo orden relativo respecto a otros mensajes enviados por el mismo emisor al mismo receptor.</td>
+          <td><span class="vf-badge vf-v">V</span></td>
+          <td>Akka garantiza el orden FIFO <em>entre un mismo par emisor-receptor</em>: si el emisor A envía M1 y luego M2 al receptor B, B los recibirá en ese orden. Sin embargo, no hay garantía de orden entre mensajes de distintos emisores.</td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td>Usar <code>case class</code> inmutables garantiza que el estado interno del actor receptor nunca será modificado por el emisor después del envío.</td>
+          <td><span class="vf-badge vf-v">V</span></td>
+          <td>Las <code>case class</code> de Scala son inmutables por construcción — sus campos son <code>val</code>. Una vez creadas no pueden ser modificadas por nadie, incluido el emisor. Esto elimina el riesgo de aliasing en mensajes.</td>
+        </tr>
+        <tr>
+          <td>5</td>
+          <td>La línea F3 (<code>cache(clave) = valor</code> dentro del Future) es segura porque <code>cache</code> es estado privado del actor y los actores procesan un mensaje a la vez.</td>
+          <td><span class="vf-badge vf-f">F</span></td>
+          <td>El procesamiento secuencial protege accesos desde <code>receive</code>, no desde Futures. El Future corre en otro hilo concurrentemente con el hilo del actor. Si <code>receive</code> procesa otro mensaje mientras el Future modifica <code>cache</code>, hay race condition.</td>
+        </tr>
+        <tr>
+          <td>6</td>
+          <td>Reemplazar <code>context.dispatcher</code> por un dispatcher dedicado de hilos bloqueantes para el Future mejora la reactividad.</td>
+          <td><span class="vf-badge vf-v">V</span></td>
+          <td>Si el Future usa el mismo dispatcher que el actor (<code>context.dispatcher</code>), ocupa un hilo del pool general. Usar un dispatcher dedicado para operaciones bloqueantes (ej. <code>blocking-io-dispatcher</code>) libera el pool principal y mejora la reactividad del sistema.</td>
+        </tr>
+        <tr>
+          <td>7</td>
+          <td>Si dos mensajes <code>Consultar("usuario:42")</code> llegan antes de que el Future del primero termine, el sistema podría lanzar dos consultas a la BD para la misma clave.</td>
+          <td><span class="vf-badge vf-v">V</span></td>
+          <td>El segundo <code>Consultar</code> llega, el actor revisa <code>cache.contains</code> — la clave todavía no está (el Future del primero no terminó) — y lanza otro Future. Dos consultas redundantes en paralelo para la misma clave. Es un bug de diseño del código dado.</td>
+        </tr>
+        <tr>
+          <td>8</td>
+          <td>La ausencia de sección crítica en el modelo de actores elimina completamente la posibilidad de deadlock en un sistema Akka.</td>
+          <td><span class="vf-badge vf-f">F</span></td>
+          <td>El deadlock a nivel sistema sigue siendo posible. Ejemplo clásico: el actor A espera una respuesta del actor B para continuar, y B espera una respuesta de A. Ninguno avanza. La ausencia de sección crítica elimina deadlocks por locks, no deadlocks por espera de mensajes.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ─── EJ 4: NAME CLASHES ────────────────────────────────── -->
+  <div class="ej-header">
+    <span class="ej-num">Ejercicio 4</span>
+    <span class="ej-title">Name clashes — Herencia múltiple en C++</span>
+  </div>
+  <p style="font-size:0.88rem; color:var(--ink2); margin-bottom:1rem;">Clases A y B tienen <code>mostrar()</code> e <code>id</code>. C hereda de ambas.</p>
+
+  <div class="ej-box">
+    <table class="vf-table">
+      <thead><tr><th>Línea</th><th>Código</th><th>Resultado</th><th>Explicación</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>NC1</strong></td>
+          <td><code>c.mostrar()</code></td>
+          <td><span class="vf-badge vf-f">Error de compilación</span></td>
+          <td>Ambigüedad: C hereda <code>mostrar()</code> de A y de B. El compilador no sabe cuál usar y produce error. Debe resolverse explícitamente.</td>
+        </tr>
+        <tr>
+          <td><strong>NC2</strong></td>
+          <td><code>c.id</code></td>
+          <td><span class="vf-badge vf-f">Error de compilación</span></td>
+          <td>Igual — <code>id</code> existe en A (valor 1) y en B (valor 2). El compilador no puede resolver la ambigüedad automáticamente.</td>
+        </tr>
+        <tr>
+          <td><strong>NC3</strong></td>
+          <td><code>c.A::mostrar()</code></td>
+          <td><span class="vf-badge vf-v">Imprime "A\n"</span></td>
+          <td>El operador de resolución de ámbito <code>A::</code> indica explícitamente cuál versión usar. Compila y ejecuta correctamente llamando a la implementación de A.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ─── EJ 5: VISIBILIDAD ─────────────────────────────────── -->
+  <div class="ej-header">
+    <span class="ej-num">Ejercicio 5</span>
+    <span class="ej-title">Visibilidad, variables de clase e instancia — Java</span>
+  </div>
+  <p style="font-size:0.88rem; color:var(--ink2); margin-bottom:1rem;"><code>Animal</code> tiene campos public/protected/private/static. <code>Perro</code> hace shadowing de <code>nombre</code>.</p>
+
+  <div class="ej-box" style="margin-bottom:0.75rem;">
+    <table class="vf-table">
+      <thead><tr><th>Línea</th><th>¿Qué imprime / ocurre?</th></tr></thead>
+      <tbody>
+        <tr><td><strong>L1</strong> <code>nombre</code> en <code>info()</code></td><td>Imprime <strong>"perro"</strong> — resuelve el campo <code>nombre</code> de <code>Perro</code> (shadowing de SH1).</td></tr>
+        <tr><td><strong>L2</strong> <code>super.nombre</code></td><td>Imprime <strong>"Rex"</strong> — accede explícitamente al campo <code>nombre</code> de <code>Animal</code>, que fue asignado en el constructor con <code>super(n, e, p)</code>.</td></tr>
+        <tr><td><strong>L3</strong> <code>edad</code></td><td>Imprime <strong>3</strong> — <code>edad</code> es <code>protected</code>, accesible desde subclase en el mismo paquete.</td></tr>
+        <tr><td><strong>L4</strong> <code>getPeso()</code></td><td>Imprime <strong>20.0</strong> — método público que accede al campo <code>private peso</code>. Correcto uso de encapsulamiento.</td></tr>
+        <tr><td><strong>L5</strong> <code>a.nombre</code> en Main</td><td>Imprime <strong>"Rex"</strong> — <code>a</code> es de tipo estático <code>Animal</code>, y los <strong>campos no son polimórficos</strong> en Java. Se resuelve el campo de <code>Animal</code>, no el de <code>Perro</code>.</td></tr>
+        <tr><td><strong>L6</strong> <code>a.edad</code> en Main</td><td><strong>Error de compilación</strong> — <code>edad</code> es <code>protected</code> y Main está en otro paquete (<code>main</code> vs <code>bio</code>). Solo subclases en cualquier paquete o clases del mismo paquete pueden acceder.</td></tr>
+        <tr><td><strong>L7</strong> <code>a.cuenta</code></td><td>Imprime <strong>5</strong> — <code>cuenta</code> es <code>static</code>, fue seteada a 5. Acceder vía instancia es válido (aunque desaconsejado).</td></tr>
+        <tr><td><strong>L8</strong> <code>Animal.cuenta</code></td><td>Imprime <strong>6</strong> — se creó un <code>new Animal("X",...))</code> que ejecuta <code>cuenta++</code>, incrementando de 5 a 6.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="ej-box">
+    <table class="vf-table">
+      <thead><tr><th>#</th><th>Afirmación</th><th style="min-width:70px">V/F</th><th>Justificación</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td>Un atributo <code>protected</code> en Java es accesible desde cualquier subclase, incluso en paquete diferente.</td>
+          <td><span class="vf-badge vf-v">V</span></td>
+          <td><code>protected</code> en Java da acceso a: la propia clase, todas sus subclases (sin importar el paquete) y cualquier clase del mismo paquete. Una subclase en otro paquete puede acceder.</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td><code>a.cuenta</code> (siendo <code>a</code> una instancia) es un error de compilación porque <code>cuenta</code> es de clase.</td>
+          <td><span class="vf-badge vf-f">F</span></td>
+          <td>En Java acceder a una variable de clase mediante una instancia es <strong>válido sintácticamente</strong> (aunque el compilador puede emitir un warning). No es error de compilación.</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td>La línea SH1 genera un error de compilación porque <code>nombre</code> ya existe en la superclase.</td>
+          <td><span class="vf-badge vf-f">F</span></td>
+          <td>En Java el <strong>shadowing de campos</strong> es legal — se puede declarar un campo con el mismo nombre que uno heredado. El campo de la subclase oculta al de la superclase dentro de la subclase. No es error.</td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td>El atributo <code>nombre</code> en L5 se resuelve según el tipo dinámico de <code>a</code> (Perro), igual que los métodos sobreescritos.</td>
+          <td><span class="vf-badge vf-f">F</span></td>
+          <td>En Java los <strong>campos no son polimórficos</strong> — se resuelven según el tipo <em>estático</em> de la variable, no el dinámico. Como <code>a</code> es de tipo <code>Animal</code>, se accede al campo <code>nombre</code> de <code>Animal</code>. Solo los métodos (virtuales) son polimórficos.</td>
+        </tr>
+        <tr>
+          <td>5</td>
+          <td>Después de <code>Animal.cuenta = 5</code>, cualquier instancia existente verá <code>cuenta == 5</code>.</td>
+          <td><span class="vf-badge vf-v">V</span></td>
+          <td>Una variable <code>static</code> existe en una única copia compartida por todas las instancias. Modificarla desde cualquier punto afecta a todas las instancias que la lean después.</td>
+        </tr>
+        <tr>
+          <td>6</td>
+          <td>En C++, un miembro <code>protected</code> de una clase base es accesible desde una clase no relacionada en la misma unidad de traducción.</td>
+          <td><span class="vf-badge vf-f">F</span></td>
+          <td>En C++, <code>protected</code> solo es accesible desde la propia clase y sus subclases. No existe el concepto de "mismo paquete" como en Java — una clase no relacionada no tiene acceso aunque esté en el mismo archivo.</td>
+        </tr>
+        <tr>
+          <td>7</td>
+          <td>Si se elimina SH1, L1 y L5 imprimirán el mismo valor.</td>
+          <td><span class="vf-badge vf-v">V</span></td>
+          <td>Sin shadowing, el único campo <code>nombre</code> es el de <code>Animal</code>. L1 (dentro de <code>info()</code> de <code>Perro</code>) y L5 (desde <code>Main</code> con variable tipo <code>Animal</code>) accederían al mismo campo con el mismo valor "Rex".</td>
+        </tr>
+        <tr>
+          <td>8</td>
+          <td>Declarar un atributo <code>protected</code> en lugar de <code>private</code> viola siempre el encapsulamiento.</td>
+          <td><span class="vf-badge vf-f">F</span></td>
+          <td>No viola necesariamente el encapsulamiento. Exponer estado a subclases es una decisión de diseño válida — permite que las subclases accedan a datos que necesitan sin abrir el acceso al mundo externo. Es un trade-off entre encapsulamiento estricto y extensibilidad.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ─── EJ 6: VIRTUALES / FINAL ──────────────────────────── -->
+  <div class="ej-header">
+    <span class="ej-num">Ejercicio 6</span>
+    <span class="ej-title">Métodos virtuales (C++) y final (Java)</span>
+  </div>
+
+  <div class="ej-box" style="margin-bottom:0.75rem;">
+    <table class="vf-table">
+      <thead><tr><th>Línea</th><th>C++ — ¿qué imprime?</th><th>Java — ¿qué imprime?</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>L1</strong> <code>area()</code></td>
+          <td><strong>12</strong> — <code>area()</code> es <code>virtual</code> → dispatch dinámico → llama a <code>Rectangulo::area()</code>. base=3, alto=4 → 12.</td>
+          <td><strong>12.0</strong> — todos los métodos Java son virtuales por defecto → mismo resultado.</td>
+        </tr>
+        <tr>
+          <td><strong>L2</strong> <code>perimetro()</code></td>
+          <td><strong>0</strong> — <code>perimetro()</code> <em>no es virtual</em> en C++ → dispatch estático → se llama <code>Forma::perimetro()</code> que retorna 0.</td>
+          <td><strong>0.0</strong> — <code>perimetro()</code> es <code>final</code> en Java → no puede sobreescribirse → se ejecuta <code>Forma.perimetro()</code> que retorna 0.</td>
+        </tr>
+        <tr>
+          <td><strong>L3</strong> <code>describir()</code></td>
+          <td><strong>"Rect 3x4"</strong> — <code>describir()</code> es <code>virtual</code> → dispatch dinámico → llama a <code>Rectangulo::describir()</code>.</td>
+          <td><strong>"Rect 3.0x4.0"</strong> — virtual por defecto → dispatch dinámico → llama a <code>Rectangulo.describir()</code>.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="ej-box">
+    <table class="vf-table">
+      <thead><tr><th>#</th><th>Afirmación</th><th style="min-width:70px">V/F</th><th>Justificación</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td>En C++, un método no declarado <code>virtual</code> nunca puede ser redefinido por una subclase.</td>
+          <td><span class="vf-badge vf-f">F</span></td>
+          <td>Puede ser <em>redefinido</em> (hiding), pero no sobreescrito con dispatch dinámico. Si la subclase define el mismo método sin <code>virtual</code>, lo oculta (hiding), pero llamarlo mediante puntero a la base invocará la versión de la base — no la de la subclase.</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td>En Java, declarar un método como <code>final</code> impide que sea <em>heredado</em> por las subclases.</td>
+          <td><span class="vf-badge vf-f">F</span></td>
+          <td><code>final</code> impide que sea <em>sobreescrito</em>, no que sea heredado. Las subclases heredan el método <code>final</code> y pueden usarlo — simplemente no pueden redefinirlo con <code>@Override</code>.</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td>En C++, si una subclase redefine un método <code>virtual</code> de la superclase, la versión de la superclase deja de ser accesible desde la subclase.</td>
+          <td><span class="vf-badge vf-f">F</span></td>
+          <td>La versión de la superclase sigue siendo accesible usando el operador de resolución de ámbito: <code>Forma::describir()</code> desde dentro de <code>Rectangulo</code>, o <code>ptr->Forma::describir()</code> desde fuera.</td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td>En Java, todos los métodos de instancia se resuelven en tiempo de ejecución según el tipo dinámico, incluso sin anotación especial.</td>
+          <td><span class="vf-badge vf-v">V</span></td>
+          <td>En Java todos los métodos de instancia son virtuales por defecto — se usa dispatch dinámico basado en el tipo real del objeto. La anotación <code>@Override</code> es opcional (buena práctica) y <code>final</code> es la excepción que <em>deshabilita</em> la sobreescritura.</td>
+        </tr>
+        <tr>
+          <td>5</td>
+          <td>Una clase con al menos un método puramente virtual en C++ puede ser instanciada si ese método tiene implementación definida fuera de la clase.</td>
+          <td><span class="vf-badge vf-f">F</span></td>
+          <td>Un método declarado <code>= 0</code> convierte a la clase en <strong>abstracta</strong> y no puede instanciarse, independientemente de si tiene una definición externa. La declaración <code>= 0</code> es la que marca la clase como abstracta, no la ausencia de cuerpo.</td>
+        </tr>
+        <tr>
+          <td>6</td>
+          <td>Declarar una clase como <code>final</code> en Java equivale exactamente a declarar todos sus métodos como <code>final</code>.</td>
+          <td><span class="vf-badge vf-f">F</span></td>
+          <td>Una clase <code>final</code> no puede ser extendida en absoluto — impide cualquier subclasificación. Declarar todos los métodos <code>final</code> impide sobreescritura pero <em>permite</em> crear subclases que hereden esos métodos sin poder cambiarlos. Son restricciones distintas.</td>
+        </tr>
+        <tr>
+          <td>7</td>
+          <td>En C++, el destructor de una clase base debería declararse <code>virtual</code> si la clase está pensada para ser heredada.</td>
+          <td><span class="vf-badge vf-v">V</span></td>
+          <td>Si el destructor no es <code>virtual</code> y se hace <code>delete</code> de un objeto subclase a través de un puntero a la clase base, solo se llama el destructor de la base — se pierde el destructor de la subclase y hay memory leak. El destructor virtual garantiza la cadena correcta.</td>
+        </tr>
+        <tr>
+          <td>8</td>
+          <td>Un método <code>static</code> en Java puede ser declarado <code>final</code>, aunque la combinación no tiene efecto práctico.</td>
+          <td><span class="vf-badge vf-v">V</span></td>
+          <td>Es sintácticamente válido. Los métodos <code>static</code> pertenecen a la clase y no pueden sobreescribirse (solo ocultarse con otro <code>static</code> del mismo nombre en una subclase). Agregarles <code>final</code> no cambia nada — ya son efectivamente no sobreescribibles.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ─── EJ 7: PASAJE DE PARÁMETROS ──────────────────────── -->
+  <div class="ej-header">
+    <span class="ej-num">Ejercicio 7</span>
+    <span class="ej-title">Pasaje de parámetros en Java</span>
+  </div>
+  <p style="font-size:0.88rem; color:var(--ink2); margin-bottom:1rem;">Java siempre pasa por valor. Para objetos, el valor copiado es la <em>referencia</em> (dirección de memoria).</p>
+
+  <div class="ej-box" style="margin-bottom:0.75rem;">
+    <table class="vf-table">
+      <thead><tr><th>Línea</th><th>¿Qué imprime?</th><th>¿Por qué?</th></tr></thead>
+      <tbody>
+        <tr><td><strong>L1</strong></td><td><code>Caja(1)</code></td><td><code>swap</code> intercambia las copias locales de las referencias, no las originales. <code>x</code> en main sigue apuntando a <code>Caja(1)</code>.</td></tr>
+        <tr><td><strong>L2</strong></td><td><code>Caja(2)</code></td><td>Igual — <code>y</code> sigue apuntando a <code>Caja(2)</code>.</td></tr>
+        <tr><td><strong>L3</strong></td><td><code>Caja(10)</code></td><td><code>duplicar</code> recibe la referencia al objeto. Modifica <code>c.valor</code> del objeto original. <code>p.valor = 5*2 = 10</code>. El cambio es visible en main.</td></tr>
+        <tr><td><strong>L4</strong></td><td><code>Caja(7)</code></td><td><code>reemplazar</code> hace <code>c = new Caja(999)</code> — reasigna la copia local. <code>q</code> en main sigue apuntando a <code>Caja(7)</code>.</td></tr>
+        <tr><td><strong>L5</strong></td><td><code>42</code></td><td>Tipo primitivo — se copia el valor. <code>n = n + 100</code> solo afecta la copia local. <code>num</code> en main no cambia.</td></tr>
+        <tr><td><strong>L6</strong></td><td><code>30</code></td><td>A1 modifica <code>arr[0]</code> del arreglo original (la referencia apunta al mismo arreglo). <code>3 * 10 = 30</code>.</td></tr>
+        <tr><td><strong>L7</strong></td><td><code>6</code></td><td>A2 reasigna la referencia local — el arreglo original no cambia. <code>arr[1]</code> sigue siendo <code>6</code>.</td></tr>
+        <tr><td><strong>L8</strong></td><td><code>3</code></td><td>El arreglo original sigue teniendo 3 elementos — A2 no lo afectó.</td></tr>
+        <tr><td><strong>L9</strong></td><td><code>Caja(99)</code></td><td><code>s = r</code> → s y r apuntan al mismo objeto. <code>s.valor = 99</code> modifica el objeto compartido → r también lo ve.</td></tr>
+        <tr><td><strong>L10</strong></td><td><code>Caja(99)</code></td><td><code>s = new Caja(0)</code> reasigna s a un nuevo objeto, pero r sigue apuntando al <code>Caja(99)</code> anterior. r no cambia.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="open-q">
+    <p class="q-label">Pregunta final — método incrementar</p>
+    <p class="q-text">¿Por qué <code>static void incrementar(int n) { n = n + 1; }</code> no modifica la variable del llamador? Proponer dos estrategias.</p>
+    <button class="reveal-btn" onclick="toggleReveal(this)">Ver respuesta ▾</button>
+    <div class="reveal-answer">
+      <strong>Por qué no funciona:</strong> Java pasa el <code>int</code> por valor — se copia el número. Modificar la copia local (<code>n = n + 1</code>) no tiene ningún efecto sobre la variable original en main.<br><br>
+      <strong>Estrategia 1 — retornar el nuevo valor:</strong><br>
+      <code style="display:block; background:var(--code-bg); color:var(--code-fg); padding:8px 12px; border-radius:6px; font-size:0.8rem; margin:6px 0;">
+static int incrementar(int n) { return n + 1; }<br>
+// en main:<br>
+num = incrementar(num);
+      </code>
+      <strong>Estrategia 2 — usar un objeto contenedor (wrapper):</strong><br>
+      <code style="display:block; background:var(--code-bg); color:var(--code-fg); padding:8px 12px; border-radius:6px; font-size:0.8rem; margin:6px 0;">
+static void incrementar(Caja c) { c.valor = c.valor + 1; }<br>
+// en main:<br>
+Caja num = new Caja(42);<br>
+incrementar(num);  // num.valor == 43
+      </code>
+      Pasar un objeto que contenga el entero permite modificar el <em>contenido</em> del objeto (visible desde main) aunque no se pueda cambiar la referencia.
+    </div>
+  </div>
+
+  <div class="ej-box">
+    <table class="vf-table">
+      <thead><tr><th>#</th><th>Afirmación</th><th style="min-width:70px">V/F</th><th>Justificación</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td>Después de <code>swap(x, y)</code>, x e y en main siguen apuntando a los mismos objetos de antes.</td>
+          <td><span class="vf-badge vf-v">V</span></td>
+          <td>Java pasa las referencias por valor. <code>swap</code> recibe copias de las referencias y las intercambia localmente. Las variables originales <code>x</code> e <code>y</code> en main no se ven afectadas.</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td><code>duplicar</code> modifica el objeto original porque Java pasa objetos por referencia.</td>
+          <td><span class="vf-badge vf-f">F</span></td>
+          <td>La afirmación es verdadera en efecto pero falsa en justificación. Java <strong>no pasa por referencia</strong> — pasa la referencia por valor. El efecto es el mismo (se puede modificar el objeto apuntado), pero el mecanismo es diferente. Nunca se puede cambiar a qué objeto apunta la variable original.</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td>La línea R1 crea un nuevo objeto en el heap, pero <code>q</code> en main sigue apuntando a <code>Caja(7)</code>.</td>
+          <td><span class="vf-badge vf-v">V</span></td>
+          <td>Correcto. <code>c = new Caja(999)</code> reasigna la copia local del parámetro. La variable <code>q</code> en main tiene su propia copia de la referencia y sigue apuntando a <code>Caja(7)</code>.</td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td><code>Caja s = r</code> crea una copia independiente del objeto; por eso modificar <code>s.valor</code> no afecta a <code>r</code>.</td>
+          <td><span class="vf-badge vf-f">F</span></td>
+          <td><code>Caja s = r</code> copia la <em>referencia</em>, no el objeto. <code>s</code> y <code>r</code> apuntan al <strong>mismo objeto</strong> en el heap. Modificar <code>s.valor</code> sí afecta a <code>r</code> — es aliasing.</td>
+        </tr>
+        <tr>
+          <td>5</td>
+          <td>A1 modifica el arreglo original visible desde main, pero A2 no reemplaza el arreglo original.</td>
+          <td><span class="vf-badge vf-v">V</span></td>
+          <td>A1 (<code>arr[0] = arr[0] * 10</code>) modifica el contenido del arreglo original a través de la referencia. A2 (<code>arr = new int[]{...}</code>) reasigna la referencia local — el arreglo original en main no cambia.</td>
+        </tr>
+        <tr>
+          <td>6</td>
+          <td>Si el parámetro de <code>sumarPrimitivo</code> fuera <code>Integer</code>, el valor de <code>num</code> en main se vería modificado.</td>
+          <td><span class="vf-badge vf-f">F</span></td>
+          <td><code>Integer</code> es inmutable en Java. Aunque es un tipo referencia, no se puede modificar su valor interno. <code>n = n + 100</code> crea un nuevo <code>Integer</code> y lo asigna a la copia local del parámetro — el original no cambia.</td>
+        </tr>
+        <tr>
+          <td>7</td>
+          <td>Es posible implementar un swap funcional en Java pasando los dos argumentos directamente como parámetros de tipo <code>Caja</code>.</td>
+          <td><span class="vf-badge vf-f">F</span></td>
+          <td>No es posible. Como Java pasa referencias por valor, dentro de <code>swap</code> solo se intercambian las copias locales — las variables originales no cambian. Para un swap real se necesitaría un array o contenedor mutuo.</td>
+        </tr>
+        <tr>
+          <td>8</td>
+          <td>El mecanismo de Java es equivalente al pasaje por referencia de C++ (<code>void f(Caja&amp; c)</code>) cuando el argumento es un objeto.</td>
+          <td><span class="vf-badge vf-f">F</span></td>
+          <td>No son equivalentes. Con referencias de C++ (<code>&amp;</code>), el método puede cambiar a qué objeto apunta la variable original del llamador (equivalente a un swap real). En Java eso es imposible — solo se puede modificar el <em>contenido</em> del objeto, no redirigir la variable del llamador.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+<!-- /tab-parcial -->
+
 </div><!-- /content -->
 
 <div class="study-footer">
@@ -902,6 +1565,12 @@ function toggleAcc(btn) {
   const isOpen = btn.classList.contains('open');
   btn.classList.toggle('open', !isOpen);
   body.classList.toggle('open', !isOpen);
+}
+function toggleReveal(btn) {
+  const answer = btn.nextElementSibling;
+  const isOpen = answer.classList.contains('open');
+  answer.classList.toggle('open', !isOpen);
+  btn.textContent = isOpen ? 'Ver respuesta ▾' : 'Ocultar ▴';
 }
 </script>
 </body>
